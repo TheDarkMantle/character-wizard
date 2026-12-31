@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.9.1
 
 - **Changed: the sheet's "Additional Spells" heading now reads "Feature & Item Spells".** It holds the spells cast through a feature or item (an invocation, a wand or staff), which use that source's own uses, next to the same spell cast with a slot. This renames dnd5e's heading on every sheet while the module is on (English).
 - **Fixed: a new or levelled caster couldn't cast anything until a long rest.** dnd5e leaves a class's spell slots (and Pact Magic slots) empty. A new character now starts with all of them, and level-up adds the slots the level gained. Characters already built need one long rest.

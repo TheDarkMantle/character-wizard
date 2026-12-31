@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Fixed: the level-up window didn't open in 0.8.1.** Its template had two top-level elements, which Foundry refuses to render. A test now checks every window template.
+
 ## 0.8.1
 
 - **Added: choices at level-up (2024).** The level-up window now asks for what the new level needs: subclass, ability score increase or a feat (with the feat's own choices), Expertise, skills and other picks, using the same choice panels as creation. Level Up stays disabled until they are made. New spells still have to be added by hand.

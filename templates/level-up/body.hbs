@@ -1,49 +1,51 @@
-<div class="charwiz-levelup-body">
-  <h2>{{name}}</h2>
-  <p>{{localize "CHARWIZ.LevelUp.Heading" class=className from=from to=to}}</p>
+<div class="charwiz-levelup-root">
+  <div class="charwiz-levelup-body">
+    <h2>{{name}}</h2>
+    <p>{{localize "CHARWIZ.LevelUp.Heading" class=className from=from to=to}}</p>
 
-  <div class="charwiz-levelup-summary">
-    {{#if die}}
-    <section>
-      <h3>{{localize "CHARWIZ.LevelUp.HitPoints"}}</h3>
-      {{#if rolled}}
-      <p>{{localize "CHARWIZ.LevelUp.Rolled" value=rolled die=die}}</p>
-      {{else}}
-      <p>{{localize "CHARWIZ.LevelUp.Average" value=average}}</p>
-      <button type="button" class="charwiz-levelup-roll" data-action="roll"><i class="fa-solid fa-dice" inert></i> {{localize "CHARWIZ.LevelUp.Roll" die=die}}</button>
+    <div class="charwiz-levelup-summary">
+      {{#if die}}
+      <section>
+        <h3>{{localize "CHARWIZ.LevelUp.HitPoints"}}</h3>
+        {{#if rolled}}
+        <p>{{localize "CHARWIZ.LevelUp.Rolled" value=rolled die=die}}</p>
+        {{else}}
+        <p>{{localize "CHARWIZ.LevelUp.Average" value=average}}</p>
+        <button type="button" class="charwiz-levelup-roll" data-action="roll"><i class="fa-solid fa-dice" inert></i> {{localize "CHARWIZ.LevelUp.Roll" die=die}}</button>
+        {{/if}}
+        <p>{{localize "CHARWIZ.LevelUp.Maximum" before=hpBefore after=hpAfter}}</p>
+      </section>
       {{/if}}
-      <p>{{localize "CHARWIZ.LevelUp.Maximum" before=hpBefore after=hpAfter}}</p>
-    </section>
+
+      <section>
+        <h3>{{localize "CHARWIZ.LevelUp.Gained"}}</h3>
+        <ul class="charwiz-levelup-gained">
+          {{#each gained}}
+          <li><img src="{{img}}" alt="">{{name}}</li>
+          {{else}}
+          <li>{{localize "CHARWIZ.LevelUp.NoFeatures"}}</li>
+          {{/each}}
+        </ul>
+      </section>
+    </div>
+
+    {{#if hasSlots}}
+    <h3>{{localize "CHARWIZ.Board.Choices"}}</h3>
+    {{> "modules/character-wizard/templates/shared/choices.hbs"}}
     {{/if}}
 
-    <section>
-      <h3>{{localize "CHARWIZ.LevelUp.Gained"}}</h3>
-      <ul class="charwiz-levelup-gained">
-        {{#each gained}}
-        <li><img src="{{img}}" alt="">{{name}}</li>
-        {{else}}
-        <li>{{localize "CHARWIZ.LevelUp.NoFeatures"}}</li>
-        {{/each}}
-      </ul>
+    {{#if unhandled.length}}
+    <section class="charwiz-levelup-blocked">
+      <p>{{localize "CHARWIZ.LevelUp.Unhandled"}}</p>
+      <ul>{{#each unhandled}}<li>{{this}}</li>{{/each}}</ul>
     </section>
+    {{/if}}
+    {{#if spellcaster}}
+    <p class="hint">{{localize "CHARWIZ.LevelUp.Spells"}}</p>
+    {{/if}}
   </div>
-
-  {{#if hasSlots}}
-  <h3>{{localize "CHARWIZ.Board.Choices"}}</h3>
-  {{> "modules/character-wizard/templates/shared/choices.hbs"}}
-  {{/if}}
-
-  {{#if unhandled.length}}
-  <section class="charwiz-levelup-blocked">
-    <p>{{localize "CHARWIZ.LevelUp.Unhandled"}}</p>
-    <ul>{{#each unhandled}}<li>{{this}}</li>{{/each}}</ul>
-  </section>
-  {{/if}}
-  {{#if spellcaster}}
-  <p class="hint">{{localize "CHARWIZ.LevelUp.Spells"}}</p>
-  {{/if}}
+  <footer class="charwiz-levelup-footer">
+    {{#if remaining}}<span role="status">{{localize "CHARWIZ.LevelUp.Remaining" count=remaining}}</span>{{/if}}
+    <button type="button" data-action="confirm" {{disabled blocked}}>{{localize "CHARWIZ.LevelUp.Confirm"}}</button>
+  </footer>
 </div>
-<footer class="charwiz-levelup-footer">
-  {{#if remaining}}<span role="status">{{localize "CHARWIZ.LevelUp.Remaining" count=remaining}}</span>{{/if}}
-  <button type="button" data-action="confirm" {{disabled blocked}}>{{localize "CHARWIZ.LevelUp.Confirm"}}</button>
-</footer>

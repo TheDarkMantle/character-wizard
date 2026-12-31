@@ -224,6 +224,7 @@
   .charwiz .charwiz-spell-link { margin: 0 0 0.5rem; font-size: var(--font-size-12); }
 
   .charwiz-levelup .window-content { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+  .charwiz-levelup-root { flex: 1; min-height: 0; display: flex; flex-direction: column; }
   .charwiz-levelup-body {
     flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 0.75rem; padding-right: 0.25rem;
   }

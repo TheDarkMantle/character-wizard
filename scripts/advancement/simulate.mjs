@@ -85,14 +85,16 @@ export async function discoverSlots(options) {
 
 /**
  * Same as `discoverSlots`, but also returns the engine so the caller can `engine.commit()` the result.
+ * @param {{classId: string, hitPoints: number|string}} [options.levelUp]  Raise this class of `actor` by a level instead
+ *   of adding picks. `hitPoints` is the roll, or "avg".
  * @returns {Promise<{ slots: import("./slots.mjs").ChoiceSlot[], deferred: string[], engine: HeadlessAdvancer,
  *   finals: Record<string, number> }>}  `finals` are the ability scores once everything has been applied.
  */
 export async function runPicks({ actor, picks, selections, catalog, blocked = new Set(), tashas = false, order = ["species", "class", "background"], abilities = {},
-  ruleset = { rules: "2024", untagged: "show" } }) {
+  ruleset = { rules: "2024", untagged: "show" }, levelUp = null }) {
   const slots = new Map();
   const deferred = new Set();
-  let source = null;
+  let source = levelUp ? "level" : null;
   /** Picked item UUID → wizard step it belongs to. */
   const ownerByUuid = new Map(Object.entries(picks).filter(([, p]) => p?.uuid).map(([step, p]) => [p.uuid, step]));
 
@@ -127,6 +129,20 @@ export async function runPicks({ actor, picks, selections, catalog, blocked = ne
     return { level: Math.max(1, clone.system.details?.level ?? 0), held };
   };
 
+  /** Feats that can be taken in place of an ability score increase. */
+  const featOptions = async () => {
+    const character = characterNow();
+    const open = featsMatching(catalog.byType.feat, { type: "feat" }, character)
+      .filter(f => (f.featSubtype !== "fightingStyle") && (f.identifier !== "ability-score-improvement"));
+    const options = [];
+    for ( const feat of open ) {
+      // A feat already taken is only offered again if it says it can be.
+      if ( character.held.has(feat.identifier) && !(await fromUuid(feat.uuid))?.system.prerequisites?.repeatable ) continue;
+      options.push(optionFor(feat.uuid));
+    }
+    return options.sort((a, b) => a.label.localeCompare(b.label));
+  };
+
   /** @type {import("./apply.mjs").Resolver} */
   const resolve = async (advancement, level) => {
     const type = advancement.constructor.typeName;
@@ -154,7 +170,10 @@ export async function runPicks({ actor, picks, selections, catalog, blocked = ne
         if ( config.type === "spell" ) {
           // A class' cantrips and spells belong to the spells step, not the class choices. A class that doesn't cast
           // has no spells step to take them, so those are reported.
-          if ( owner === "class" ) {
+          // The class itself or one of its features (the Bard's Spellcasting), but not a feat the class let them choose.
+          const fromClass = levelUp && (["class", "subclass"].includes(item.type)
+            || ((item.system.type?.value === "class") && !item.system.type?.subtype));
+          if ( (owner === "class") || fromClass ) {
             // The advancement can sit on a feature the class grants (the Bard's Spellcasting), so ask about the class itself.
             const klass = engine.clone.items.find(i => i.type === "class");
             if ( !(klass && isCaster(klass)) ) deferred.add(`${item.name}: ${ownTitle || advancement.name}`);
@@ -297,8 +316,9 @@ export async function runPicks({ actor, picks, selections, catalog, blocked = ne
         const optionalItems = items.filter(i => config.optional || i.optional);
         // Granted spells can ask which ability casts them (Magic Initiate: Intelligence, Wisdom or Charisma).
         const abilities = Array.from(config.spell?.ability ?? []);
-        let ability;
-        if ( abilities.length > 1 ) {
+        // At level-up, a species' spells keep the casting ability chosen when the character was made.
+        let ability = (levelUp && abilities.includes(advancement.value?.ability)) ? advancement.value.ability : undefined;
+        if ( (abilities.length > 1) && !ability ) {
           const abilityKey = keyFor(":ability");
           const abilityOptions = abilities.map(value => ({ value, label: CONFIG.DND5E.abilities[value]?.label ?? value }));
           addSlot({ ...base, title: `${base.title}: ${localize("CHARWIZ.Naming.CastingAbility")}`, key: abilityKey,
@@ -317,6 +337,21 @@ export async function runPicks({ actor, picks, selections, catalog, blocked = ne
       }
 
       case "AbilityScoreImprovement": {
+        // At level-up a class offers the increase or a feat instead.
+        if ( levelUp && advancement.allowFeat ) {
+          const improvementKey = keyFor(":improvement");
+          addSlot({ ...base, title: ownTitle || localize("CHARWIZ.LevelUp.Improvement"), key: improvementKey, kind: "improvement",
+            count: 1, options: ["asi", "feat"].map(value => ({ value, label: localize(`CHARWIZ.LevelUp.Improve.${value}`) })) });
+          const [way] = selections[improvementKey] ?? [];
+          if ( !way ) return false;
+          if ( way === "feat" ) {
+            const key = keyFor(":feat");
+            addSlot({ ...base, title: localize("CHARWIZ.LevelUp.Feat"), key, kind: "item", count: 1,
+              options: await featOptions() });
+            const [uuid] = selections[key] ?? [];
+            return uuid ? { type: "feat", uuid } : false;
+          }
+        }
         const fixed = Object.fromEntries(Object.entries(config.fixed ?? {}).filter(([, v]) => v));
         const hasFixed = Object.keys(fixed).length > 0;
         const improvable = Object.entries(CONFIG.DND5E.abilities).filter(([id]) => advancement.canImprove(id));
@@ -360,7 +395,7 @@ export async function runPicks({ actor, picks, selections, catalog, blocked = ne
         return chosen ? { size: chosen } : false;
       }
 
-      case "HitPoints": return { [level]: level === 1 ? "max" : "avg" };
+      case "HitPoints": return { [level]: levelUp ? levelUp.hitPoints : (level === 1 ? "max" : "avg") };
       case "ScaleValue": return null;
 
       case "Subclass": {
@@ -386,6 +421,7 @@ export async function runPicks({ actor, picks, selections, catalog, blocked = ne
   if ( Object.keys(baseScores).length ) {
     engine.clone.updateSource({ system: { abilities: Object.fromEntries(Object.entries(baseScores).map(([id, value]) => [id, { value }])) } });
   }
+  if ( levelUp ) await engine.raiseLevel(levelUp.classId);
   // In the wizard's step order, so a later step sees what an earlier one gave (and greys it out).
   for ( const step of order ) {
     const pick = picks[step];
@@ -399,7 +435,8 @@ export async function runPicks({ actor, picks, selections, catalog, blocked = ne
     await engine.addItem(document, { levels: 1, featUuid });
   }
   // The spells step: what the class picks, worked out from the finished clone (slots, ability scores, what's held).
-  for ( const slot of spellSlots({ clone: engine.clone, selections, ruleset }) ) addSlot(slot);
+  // Level-up doesn't pick spells yet.
+  if ( !levelUp ) for ( const slot of spellSlots({ clone: engine.clone, selections, ruleset }) ) addSlot(slot);
   // Anything the engine had to skip for lack of input would otherwise vanish without a trace.
   for ( const u of engine.unresolved ) deferred.add(`${u.item}: ${u.title}`);
   const finals = Object.fromEntries(Object.keys(CONFIG.DND5E.abilities)

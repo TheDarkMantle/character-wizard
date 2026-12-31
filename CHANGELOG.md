@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **Added: choices at level-up (2024).** The level-up window now asks for what the new level needs: subclass, ability score increase or a feat (with the feat's own choices), Expertise, skills and other picks, using the same choice panels as creation. Level Up stays disabled until they are made. New spells still have to be added by hand.
+- **Changed: more space in the level-up window**, around the roll button and between the new features.
+
 ## 0.8.0
 
 - **Added: level-up, first step (2024 rules, one class).** When a character has the XP for the next level, the wizard hat shows on the sheet, locked or not. It takes hit points (the average, or a roll that goes to chat and is kept) and grants what the level gives by itself. A level that asks for a choice (subclass, ability score increase, feature picks) can't be taken in the wizard yet, and new spells aren't picked yet. New setting **Milestone leveling**: the hat ignores XP and shows only on an unlocked sheet.

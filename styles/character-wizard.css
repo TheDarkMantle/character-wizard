@@ -223,10 +223,19 @@
   .charwiz .charwiz-spell-info dd { margin: 0; }
   .charwiz .charwiz-spell-link { margin: 0 0 0.5rem; font-size: var(--font-size-12); }
 
-  .charwiz-levelup-body { display: flex; flex-direction: column; gap: 0.5rem; }
-  .charwiz-levelup-body h2, .charwiz-levelup-body h3, .charwiz-levelup-body p { margin: 0 0 0.25rem; }
-  .charwiz-levelup-gained { list-style: none; margin: 0; padding: 0; }
-  .charwiz-levelup-gained li { display: flex; align-items: center; gap: 0.5rem; }
+  .charwiz-levelup .window-content { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+  .charwiz-levelup-body {
+    flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 0.75rem; padding-right: 0.25rem;
+  }
+  .charwiz-levelup-body h2, .charwiz-levelup-body h3, .charwiz-levelup-body p { margin: 0; }
+  .charwiz-levelup-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: start; }
+  .charwiz-levelup-summary section { display: flex; flex-direction: column; gap: 0.5rem; }
+  .charwiz-levelup-roll { margin: 0.25rem 0; }
+  .charwiz-levelup-gained { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+  .charwiz-levelup-gained li { display: flex; align-items: center; gap: 0.5rem; margin: 0; padding: 0; }
   .charwiz-levelup-gained img { width: 32px; height: 32px; border: none; }
+  .charwiz-levelup-body .charwiz-choices { flex: 1 0 340px; height: 340px; }
   .charwiz-levelup-blocked { border: 1px solid var(--color-level-warning, #ee9b3a); border-radius: 4px; padding: 0.5rem; }
+  .charwiz-levelup-footer { display: flex; align-items: center; justify-content: flex-end; gap: 1rem; padding-top: 0.5rem; }
+  .charwiz-levelup-footer button { flex: 0 0 auto; width: auto; }
 }

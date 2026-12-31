@@ -318,11 +318,22 @@
       "Maximum": "Maximum hit points: {before} → {after}",
       "Gained": "You get",
       "NoFeatures": "No new features at this level.",
-      "Choices": "This level asks you to choose something, which the wizard can't do yet. Use the level dropdown on the sheet's Features tab for this one.",
       "Spells": "Add any new spells yourself for now.",
       "Confirm": "Level Up",
       "Done": "{name} is now level {level}.",
-      "Failed": "Character Wizard couldn't level up this character. See the console for details."
+      "Failed": "Character Wizard couldn't level up this character. See the console for details.",
+      "Improvement": "Ability score increase or feat",
+      "Feat": "Feat",
+      "Improve": {
+        "asi": "Raise ability scores",
+        "feat": "Take a feat"
+      },
+      "ImproveHint": {
+        "asi": "Raise one ability by 2, or two abilities by 1 each.",
+        "feat": "Pick a feat you qualify for instead of the plain increase."
+      },
+      "Unhandled": "The wizard can't pick these yet. Add them to the sheet yourself:",
+      "Remaining": "{count} choices left"
     }
   }
 }

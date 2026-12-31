@@ -1,6 +1,6 @@
 # Level-up plan (2024 rules)
 
-Status: planned 2026-12-31. Step 1 built, not yet tried in Foundry.
+Status: planned 2026-12-31. Step 1 confirmed in Foundry. Step 2 (choices) built, not yet tried. Feat choice excludes Fighting Style feats.
 
 ## Scope of the first version
 

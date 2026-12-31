@@ -1,5 +1,9 @@
 import { MODULE_ID, TEMPLATE_PATH } from "../constants.mjs";
-import { HeadlessAdvancer } from "../advancement/apply.mjs";
+import { runPicks } from "../advancement/simulate.mjs";
+import { adjustPoints, picksRemaining, pruneSelections, toggleSelection } from "../advancement/slots.mjs";
+import { blockedLanguageKeys } from "../content/languages.mjs";
+import { getSetting } from "../settings.mjs";
+import { describeOption, prepareSlot } from "./choice-view.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -7,29 +11,41 @@ const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const ROLL_FLAG = "hpRoll";
 
 /**
- * Raise a character's class by one level. This first version handles hit points and whatever the level grants by
- * itself; a level that asks for a choice can't be taken here yet.
+ * Raise a character's class by one level: hit points, what the level grants, and the choices it asks for. New spells
+ * aren't picked here yet.
  */
 export default class LevelUp extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
     classes: ["charwiz", "charwiz-levelup"],
     window: { title: "CHARWIZ.LevelUp.Title", icon: "fa-solid fa-hat-wizard", resizable: true },
-    position: { width: 460, height: "auto" },
+    position: { width: 860, height: 720 },
     actions: {
+      toggle: LevelUp.#onToggle,
+      inspect: LevelUp.#onInspect,
+      adjust: LevelUp.#onAdjust,
       roll: LevelUp.#onRoll,
       confirm: LevelUp.#onConfirm
     }
   };
 
   static PARTS = {
-    body: { template: `${TEMPLATE_PATH}/level-up/body.hbs` }
+    body: {
+      templates: [`${TEMPLATE_PATH}/shared/choices.hbs`], template: `${TEMPLATE_PATH}/level-up/body.hbs`,
+      scrollable: [".charwiz-levelup-body", ".charwiz-slots", ".charwiz-preview"]
+    }
   };
 
   constructor({ actor, ...options }) {
     super({ id: `charwiz-levelup-${actor.id}`, ...options });
     this.actor = actor;
     this.classId = actor.itemTypes.class[0].id;
-    this.method = "avg";
+    /** Chosen option values by slot key. */
+    this.selections = {};
+    this.inspected = null;
+    this.descriptions = new Map();
+    /** The last simulation of the new level, or null when it has to be run again. */
+    this.result = null;
+    this.catalogData = null;
   }
 
   get classItem() {
@@ -55,35 +71,59 @@ export default class LevelUp extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /** Build the new level on a copy of the actor. Nothing is written. */
   async #build() {
-    const rolled = this.#rolled;
-    const hp = rolled ?? "avg";
-    const engine = new HeadlessAdvancer(this.actor, {
-      resolve: (advancement, level) => {
-        if ( advancement.constructor.typeName === "HitPoints" ) return { [level]: hp };
-        // A level that only allows swapping an earlier pick has nothing that must be chosen.
-        if ( (advancement.constructor.typeName === "ItemChoice") && !advancement.configuration.choices?.[level]?.count ) {
-          return false;
-        }
-        return null;
-      }
+    this.catalogData ??= await game.modules.get(MODULE_ID).api.catalog.build();
+    return runPicks({
+      actor: this.actor, picks: {}, selections: this.selections, catalog: this.catalogData,
+      blocked: blockedLanguageKeys(getSetting("blockedLanguages")),
+      ruleset: { rules: "2024", untagged: getSetting("untaggedContent") },
+      levelUp: { classId: this.classId, hitPoints: this.#rolled ?? "avg" }
     });
-    await engine.raiseLevel(this.classId);
-    return engine;
+  }
+
+  /**
+   * Simulate until the selections settle: ones that no longer fit are dropped, and a choice can grant a feature with
+   * choices of its own.
+   */
+  async #refresh() {
+    for ( let pass = 0; pass < 4; pass++ ) {
+      const result = await this.#build();
+      const pruned = pruneSelections(result.slots, this.selections);
+      const changed = JSON.stringify(Object.entries(pruned).sort()) !== JSON.stringify(Object.entries(this.selections).sort());
+      this.selections = pruned;
+      this.result = result;
+      if ( !changed ) break;
+    }
   }
 
   /** @override */
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
+    if ( !this.result ) await this.#refresh();
+    const { slots, deferred, engine } = this.result;
     const die = this.#die;
     const rolled = this.#rolled;
-    const engine = await this.#build();
     const gained = engine.clone.items.filter(i => !this.actor.items.has(i.id))
       .map(i => ({ name: i.name, img: i.img }));
-    const missing = engine.unresolved.map(u => `${u.item}: ${u.title}`);
+    const unhandled = [...engine.unresolved.map(u => `${u.item}: ${u.title}`), ...deferred];
+
+    let info = null;
+    const slot = this.inspected && slots.find(s => s.key === this.inspected.slotKey);
+    if ( slot ) {
+      const description = await describeOption(this.inspected, this.descriptions);
+      info = description && {
+        ...description,
+        canChoose: (slot.kind !== "asi") && !slot.options.find(o => o.value === this.inspected.value)?.disabled,
+        slotKey: slot.key,
+        value: this.inspected.value,
+        selected: (this.selections[slot.key] ?? []).includes(this.inspected.value)
+      };
+    }
+
     return {
       ...context,
       name: this.actor.name,
       className: this.classItem.name,
+      itemName: this.classItem.name,
       from: this.classItem.system.levels,
       to: this.newLevel,
       die,
@@ -92,10 +132,43 @@ export default class LevelUp extends HandlebarsApplicationMixin(ApplicationV2) {
       hpBefore: this.actor.system.attributes.hp.max,
       hpAfter: engine.clone.system.attributes.hp.max,
       gained,
-      missing,
+      hasSlots: slots.length > 0,
+      slots: slots.map(s => prepareSlot(s, this.selections, this.inspected)),
+      info,
+      unhandled,
       spellcaster: !["", "none", undefined].includes(this.classItem.system.spellcasting?.progression),
-      blocked: missing.length > 0
+      remaining: picksRemaining(slots, this.selections),
+      blocked: (picksRemaining(slots, this.selections) > 0) || (engine.unresolved.length > 0)
     };
+  }
+
+  /** Change a selection, work out the level again, and show it. */
+  async #select(slot, value, chosen) {
+    this.selections[slot.key] = chosen;
+    this.inspected = { slotKey: slot.key, kind: slot.kind, value };
+    await this.#refresh();
+    await this.render();
+  }
+
+  static async #onToggle(event, target) {
+    const slot = this.result.slots.find(s => s.key === target.dataset.slot);
+    const { value } = target.dataset;
+    if ( !slot || slot.options.find(o => o.value === value)?.disabled ) return;
+    await this.#select(slot, value, toggleSelection(slot, this.selections, value));
+  }
+
+  static async #onAdjust(event, target) {
+    const slot = this.result.slots.find(s => s.key === target.dataset.slot);
+    const { value, delta } = target.dataset;
+    if ( slot ) await this.#select(slot, value, adjustPoints(slot, this.selections, value, Number(delta)));
+  }
+
+  /** Show an option's description without choosing it. */
+  static async #onInspect(event, target) {
+    const slot = this.result.slots.find(s => s.key === target.dataset.slot);
+    if ( !slot ) return;
+    this.inspected = { slotKey: slot.key, kind: slot.kind, value: target.dataset.value };
+    await this.render();
   }
 
   /** Roll the hit die once, show it in chat, and remember it. */
@@ -108,6 +181,7 @@ export default class LevelUp extends HandlebarsApplicationMixin(ApplicationV2) {
       flavor: game.i18n.format("CHARWIZ.LevelUp.RollFlavor", { class: this.classItem.name, level: this.newLevel })
     });
     await this.actor.setFlag(MODULE_ID, ROLL_FLAG, { classId: this.classId, level: this.newLevel, value: roll.total });
+    this.result = null;
     await this.render();
   }
 
@@ -115,8 +189,11 @@ export default class LevelUp extends HandlebarsApplicationMixin(ApplicationV2) {
     target.disabled = true;
     try {
       // Build again from the actor as it is now, so damage or items changed while the window was open are kept.
-      const engine = await this.#build();
-      if ( engine.unresolved.length ) return this.render();
+      const { engine, slots } = await this.#build();
+      if ( engine.unresolved.length || picksRemaining(slots, this.selections) ) {
+        this.result = null;
+        return this.render();
+      }
       const level = this.newLevel;
       await engine.commit();
       await this.actor.unsetFlag(MODULE_ID, ROLL_FLAG);

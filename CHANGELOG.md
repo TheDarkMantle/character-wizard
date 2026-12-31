@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **Changed: class spells are picked in a new Manage Spells window**, in creation and level-up. One list grouped by cantrips and spell level, with buttons to show or hide each level, the spells you already have ticked, and the highlighted spell's details on the right. A Wizard's rows have separate Book and Prepared ticks. Spells from species and feats are still picked with the other choices. Swapping old spells is not in yet.
+- **Added: a spell's source book** ("PHB 2024") above its details.
+
 ## 0.9.2
 
 - **Added: Eldritch Knight and Arcane Trickster spells at level-up (2024).** They pick cantrips and prepared spells from the Wizard list, with the counts from their subclass. The imported Arcane Trickster doesn't grant Mage Hand, so the level-up window reminds you to add it.

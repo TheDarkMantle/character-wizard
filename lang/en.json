@@ -175,7 +175,17 @@
       "PreparedHint": "You can change your prepared spells after a long rest.",
       "Book": "Spellbook",
       "BookHint": "Your spellbook starts with these spells. You can copy more into it later.",
-      "PreparedFromBookHint": "Prepare spells from your spellbook. You can change them after a long rest."
+      "PreparedFromBookHint": "Prepare spells from your spellbook. You can change them after a long rest.",
+      "Manage": "Manage spells",
+      "Done": "Done",
+      "ShowLevels": "Spell levels to show",
+      "Inspect": "Click a spell's name to read about it.",
+      "Mark": {
+        "cantrips": "Cantrip",
+        "book": "Book",
+        "prepared": "Prepared",
+        "spells": "Spell"
+      }
     },
     "Choices": {
       "Hint": "{name} asks you to decide the following. Click an option's name to read about it, and tick it to choose it.",

@@ -1,0 +1,13 @@
+<section class="charwiz-spell-summary">
+  <ul>
+    {{#each spellPicks}}
+    <li class="{{#if complete}}complete{{/if}}">
+      <strong>{{title}}</strong> {{picked}}/{{count}}
+      {{#if names.length}}<span>{{#each names}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}</span>{{/if}}
+    </li>
+    {{/each}}
+  </ul>
+  <button type="button" data-action="manageSpells">
+    <i class="fa-solid fa-wand-sparkles" inert></i> {{localize "CHARWIZ.Spells.Manage"}}
+  </button>
+</section>

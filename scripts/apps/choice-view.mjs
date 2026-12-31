@@ -104,7 +104,9 @@ function spellDetails(spell) {
   const list = rows.map(([key, value]) => `<div><dt>${game.i18n.localize(`CHARWIZ.Spells.Info.${key}`)}</dt>`
     + `<dd>${Handlebars.escapeExpression(value)}</dd></div>`).join("");
   const link = `<p class="charwiz-spell-link">@UUID[${spell.uuid}]{${game.i18n.localize("CHARWIZ.Spells.Info.Open")}}</p>`;
-  return `<dl class="charwiz-spell-info">${list}</dl>${link}`;
+  const source = spell.system.source?.label;
+  const from = source ? `<p class="charwiz-spell-source">${Handlebars.escapeExpression(source)}</p>` : "";
+  return `${from}<dl class="charwiz-spell-info">${list}</dl>${link}`;
 }
 
 /** Describe a trait key such as "skills:ath", "weapon:mar:longsword" or "tool:art:smith". */

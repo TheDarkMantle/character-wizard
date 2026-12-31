@@ -45,6 +45,13 @@ advancements. It does not go back and fill choices skipped at earlier levels.
 3. Spells. Test: Cleric, Wizard, Bard, Warlock.
 4. A test matrix for all 12 classes, levels 2 to 5.
 
+## Manage Spells and swapping
+
+1. Manage Spells window for class spells (creation and level-up): built.
+2. Swapping at level-up, next. Assumed 2024 allowances: Bard, Sorcerer, Warlock, Eldritch Knight and Arcane Trickster
+   one spell and one cantrip; Cleric and Druid one cantrip and any prepared spells; Paladin and Ranger one spell;
+   Wizard any prepared spells and one cantrip.
+
 ## Later
 
 - Replacing an old spell, cantrip, invocation or Fighting Style on level-up.

@@ -93,6 +93,10 @@
   </div>
   {{/if}}
 
+  {{#if isSpells}}
+  {{> "modules/character-wizard/templates/shared/spell-summary.hbs"}}
+  {{/if}}
+
   {{#if isChoices}}
   <p class="hint">{{localize "CHARWIZ.Choices.Hint" name=itemName}}</p>
   {{> "modules/character-wizard/templates/shared/choices.hbs"}}

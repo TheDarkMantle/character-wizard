@@ -88,7 +88,8 @@ function describeSpell(spell) {
 }
 
 const toOption = spell => ({
-  value: spell.uuid, uuid: spell.uuid, label: spell.name, img: spell.img, detail: describeSpell(spell)
+  value: spell.uuid, uuid: spell.uuid, label: spell.name, img: spell.img, detail: describeSpell(spell),
+  level: Number(spell.system?.level ?? 0)
 });
 
 /** What a class needs, read from its data on the clone. */
@@ -204,13 +205,21 @@ export function levelSpellSlots({ clone, classId, selections, ruleset }) {
   const held = heldNames(spells);
   const localize = key => game.i18n.localize(key);
   const out = [];
+  const existing = list => list.map(i => ({ value: i.uuid, uuid: i.uuid, label: i.name, img: i.img, level: i.system.level }));
+  // What the class already has, shown ticked in the Manage Spells window.
+  const current = {
+    cantrips: existing(own.filter(i => i.system.level === 0)),
+    spells: existing(leveledOwn.filter(i => i.system.prepared === 1)),
+    book: existing(leveledOwn),
+    prepared: existing(leveledOwn.filter(i => i.system.prepared === 1))
+  };
   const add = (role, title, hint, count, options) => {
     // Never ask for more than there is to pick.
     const needed = Math.min(count, options.filter(o => !o.disabled).length);
     if ( !needed ) return;
     const key = `${KEY}:level:${info.identifier}:${role}`;
     out.push({ source: "spells", itemName: cls.name, hostId: info.identifier, kind: "item", key, title, hint, count: needed,
-      options, spell: { identifier: info.identifier, method: info.method, role } });
+      options, current: current[role], spell: { identifier: info.identifier, method: info.method, role } });
   };
   const offer = list => greyHeld(list.map(toOption), held);
 
@@ -222,7 +231,7 @@ export function levelSpellSlots({ clone, classId, selections, ruleset }) {
   if ( plan.prepare ) {
     // Preparing comes from the spellbook: what is already in it unprepared, and what was just added.
     const inBook = leveledOwn.filter(i => !i.system.prepared)
-      .map(i => ({ value: i.uuid, uuid: i.uuid, label: i.name, img: i.img }));
+      .map(i => ({ value: i.uuid, uuid: i.uuid, label: i.name, img: i.img, level: i.system.level }));
     const added = new Set(selections[`${KEY}:level:${info.identifier}:book`] ?? []);
     add("prepared", localize("CHARWIZ.Spells.Prepared"), localize("CHARWIZ.Spells.PreparedFromBookHint"), plan.prepare,
       [...inBook, ...leveled.filter(s => added.has(s.uuid)).map(toOption)]);

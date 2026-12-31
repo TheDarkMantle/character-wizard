@@ -18,7 +18,7 @@ function rootElements(source) {
 
 // Foundry refuses to render a template part that isn't exactly one element. Partials in templates/shared are exempt.
 describe("template parts", () => {
-  for ( const folder of ["wizard", "settings", "level-up"] ) {
+  for ( const folder of ["wizard", "settings", "level-up", "spells"] ) {
     for ( const file of readdirSync(join("templates", folder)) ) {
       it(`${folder}/${file} is a single element`, () => {
         expect(rootElements(readFileSync(join("templates", folder, file), "utf8"))).toBe(1);

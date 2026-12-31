@@ -29,6 +29,11 @@
       </section>
     </div>
 
+    {{#if spellPicks.length}}
+    <h3>{{localize "CHARWIZ.Steps.spells"}}</h3>
+    {{> "modules/character-wizard/templates/shared/spell-summary.hbs"}}
+    {{/if}}
+
     {{#if hasSlots}}
     <h3>{{localize "CHARWIZ.Board.Choices"}}</h3>
     {{> "modules/character-wizard/templates/shared/choices.hbs"}}

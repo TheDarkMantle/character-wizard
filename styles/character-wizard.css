@@ -239,4 +239,35 @@
   .charwiz-levelup-blocked { border: 1px solid var(--color-level-warning, #ee9b3a); border-radius: 4px; padding: 0.5rem; }
   .charwiz-levelup-footer { display: flex; align-items: center; justify-content: flex-end; gap: 1rem; padding-top: 0.5rem; }
   .charwiz-levelup-footer button { flex: 0 0 auto; width: auto; }
+
+  /* Manage Spells */
+  .charwiz-spells .window-content { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+  .charwiz-spell-manager { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+  .charwiz-spell-progress { display: flex; flex-wrap: wrap; gap: 1rem; list-style: none; margin: 0; padding: 0; }
+  .charwiz-spell-progress li { margin: 0; }
+  .charwiz-spell-progress .complete { color: var(--color-level-success, green); }
+  .charwiz-spell-levels { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  .charwiz-spell-levels button { width: auto; opacity: 0.55; }
+  .charwiz-spell-levels button.active { opacity: 1; border-color: var(--color-level-success, green); }
+  .charwiz-spell-columns { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; }
+  .charwiz-spell-list { overflow-y: auto; padding-right: 0.25rem; }
+  .charwiz-spell-list h3 { position: sticky; top: 0; z-index: 1; margin: 0; padding: 0.35rem 0; background: var(--color-cool-5, #222); color: var(--color-light-1, #eee); padding-left: 0.5rem; }
+  .charwiz-spell-list ul { list-style: none; margin: 0 0 0.5rem; padding: 0; }
+  .charwiz-spell-list li { display: flex; align-items: center; gap: 0.25rem; margin: 0; padding: 2px 0; }
+  .charwiz-spell-list li.inspected { outline: 1px solid var(--color-border-highlight, currentColor); }
+  .charwiz-spell-list li.known { opacity: 0.5; }
+  .charwiz-spell-list button { width: auto; min-height: 0; border: none; background: none; }
+  .charwiz-spell-list .charwiz-check { flex: 0 0 auto; display: flex; align-items: center; gap: 0.25rem; }
+  .charwiz-spell-list .charwiz-check.checked { color: var(--color-level-success, green); }
+  .charwiz-spell-list .charwiz-check span { font-size: var(--font-size-12); }
+  .charwiz-spell-name { flex: 1; justify-content: flex-start; text-align: left; }
+  .charwiz-spell-name img { border: none; border-radius: 3px; }
+  .charwiz-spell-manager footer { display: flex; justify-content: flex-end; }
+  .charwiz-spell-manager footer button { width: auto; }
+  .charwiz-spell-summary ul { list-style: none; margin: 0 0 0.5rem; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+  .charwiz-spell-summary li { margin: 0; }
+  .charwiz-spell-summary li span { display: block; opacity: 0.8; }
+  .charwiz-spell-summary .complete strong { color: var(--color-level-success, green); }
+  .charwiz-spell-summary button { width: auto; }
+  .charwiz-spell-source { margin: 0 0 0.25rem; font-style: italic; opacity: 0.8; }
 }

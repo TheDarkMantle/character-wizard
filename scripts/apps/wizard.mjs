@@ -1,6 +1,8 @@
 import { MODULE_ID, STEP_ORDER, TEMPLATE_PATH } from "../constants.mjs";
 import { worldRules } from "../content/catalog.mjs";
 import { senseVision } from "../token/vision.mjs";
+import SpellManager from "./spell-manager.mjs";
+import { spellProgress } from "../spells/manage.mjs";
 import { slotValues } from "../spells/refill.mjs";
 import { describeOption, prepareSlot } from "./choice-view.mjs";
 import { classDisplayNames, groupSpecies, searchEntries } from "../content/catalog-logic.mjs";
@@ -120,6 +122,7 @@ export default class CharacterWizard extends HandlebarsApplicationMixin(Applicat
       choose: CharacterWizard.#onChoose,
       toggle: CharacterWizard.#onToggle,
       inspect: CharacterWizard.#onInspect,
+      manageSpells: CharacterWizard.#onManageSpells,
       adjust: CharacterWizard.#onAdjust,
       resetPoints: CharacterWizard.#onResetPoints,
       abilityMethod: CharacterWizard.#onAbilityMethod,
@@ -134,7 +137,7 @@ export default class CharacterWizard extends HandlebarsApplicationMixin(Applicat
 
   static PARTS = {
     steps: { template: `${TEMPLATE_PATH}/wizard/steps.hbs` },
-    body: { templates: [`${TEMPLATE_PATH}/shared/choices.hbs`], template: `${TEMPLATE_PATH}/wizard/body.hbs`, scrollable: [".charwiz-list", ".charwiz-slots", ".charwiz-preview", ".charwiz-abilities", ".charwiz-bio"] },
+    body: { templates: [`${TEMPLATE_PATH}/shared/choices.hbs`, `${TEMPLATE_PATH}/shared/spell-summary.hbs`], template: `${TEMPLATE_PATH}/wizard/body.hbs`, scrollable: [".charwiz-list", ".charwiz-slots", ".charwiz-preview", ".charwiz-abilities", ".charwiz-bio"] },
     footer: { template: `${TEMPLATE_PATH}/wizard/footer.hbs` }
   };
 
@@ -653,7 +656,8 @@ export default class CharacterWizard extends HandlebarsApplicationMixin(Applicat
           : (id === "equipment") ? (eq.ready && !!this.draft.picks.class) : !!this.#pickFor(id)
       })),
       isPicker: step in PICKER_STEPS,
-      isChoices: !!choiceSource,
+      isChoices: !!choiceSource && (choiceSource !== SPELLS_STEP),
+      isSpells: choiceSource === SPELLS_STEP,
       isDetails: step === "details",
       isBio: step in BIO_STEPS,
       isReview: step === "review",
@@ -684,8 +688,9 @@ export default class CharacterWizard extends HandlebarsApplicationMixin(Applicat
       context.previewPicked = !!context.preview && context.preview.uuid === picked;
     }
 
+    if ( context.isSpells ) context.spellPicks = spellProgress(this.#slotsFor(SPELLS_STEP), this.draft.choices);
     if ( context.isChoices ) {
-      context.itemName = this.draft.picks[(choiceSource === SPELLS_STEP) ? "class" : choiceSource]?.name;
+      context.itemName = this.draft.picks[choiceSource]?.name;
       context.slots = this.#slotsFor(choiceSource).map(slot => prepareSlot(slot, this.draft.choices, this.inspected));
       context.info = null;
       if ( this.inspected ) {
@@ -1305,6 +1310,31 @@ export default class CharacterWizard extends HandlebarsApplicationMixin(Applicat
     this.inspected = { kind: slot.kind, value };
     await this.#refreshSlots();
     this.render();
+  }
+
+  /** The window the class's spells are picked in. */
+  static async #onManageSpells() {
+    this.spellManager ??= new SpellManager({
+      id: `${this.id}-spells`,
+      host: {
+        slots: () => this.#slotsFor(SPELLS_STEP),
+        selections: () => this.draft.choices,
+        toggle: async (key, value) => {
+          const slot = this.slots.find(s => s.key === key);
+          if ( !slot ) return;
+          this.draft.choices[key] = toggleSelection(slot, this.draft.choices, value);
+          await this.#refreshSlots();
+          await this.render();
+        }
+      }
+    });
+    await this.spellManager.render({ force: true });
+  }
+
+  /** @override */
+  async close(options) {
+    await this.spellManager?.close();
+    return super.close(options);
   }
 
   /** Show an option's description without choosing it. */

@@ -1,0 +1,54 @@
+<div class="charwiz-spell-manager">
+  <ul class="charwiz-spell-progress" role="status">
+    {{#each progress}}
+    <li class="{{#if complete}}complete{{/if}}"><strong>{{title}}</strong> {{picked}}/{{count}}</li>
+    {{/each}}
+  </ul>
+  <div class="charwiz-spell-levels" role="group" aria-label="{{localize 'CHARWIZ.Spells.ShowLevels'}}">
+    {{#each levels}}
+    <button type="button" class="{{#if active}}active{{/if}}" data-action="level" data-level="{{level}}"
+      aria-pressed="{{#if active}}true{{else}}false{{/if}}">{{label}}</button>
+    {{/each}}
+  </div>
+  <div class="charwiz-spell-columns">
+    <div class="charwiz-spell-list">
+      {{#each groups}}
+      <h3>{{label}}</h3>
+      <ul>
+        {{#each rows}}
+        <li class="{{#if inspected}}inspected{{/if}} {{#if known}}known{{/if}}">
+          {{#each marks}}
+          <button type="button" class="charwiz-check {{#if checked}}checked{{/if}}" data-action="toggle"
+            data-slot="{{slotKey}}" data-value="{{value}}" aria-pressed="{{#if checked}}true{{else}}false{{/if}}"
+            aria-label="{{localize 'CHARWIZ.Choices.Select' name=name}} {{label}}" {{disabled disabled}}>
+            <i class="fa-solid {{#if checked}}fa-square-check{{else}}fa-square{{/if}}" inert></i>{{#if label}}<span>{{label}}</span>{{/if}}
+          </button>
+          {{/each}}
+          <button type="button" class="charwiz-spell-name" data-action="inspect" data-value="{{value}}">
+            {{#if img}}<img src="{{img}}" alt="" width="24" height="24">{{/if}}
+            <span>{{name}}</span>
+          </button>
+        </li>
+        {{/each}}
+      </ul>
+      {{/each}}
+    </div>
+    <div class="charwiz-preview">
+      {{#if info}}
+      <header>
+        {{#if info.img}}<img src="{{info.img}}" alt="" width="48" height="48">{{/if}}
+        <div>
+          <h3>{{info.name}}</h3>
+          {{#if info.kind}}<span class="meta">{{info.kind}}</span>{{/if}}
+        </div>
+      </header>
+      <div class="charwiz-description">{{{info.description}}}</div>
+      {{else}}
+      <p class="charwiz-empty">{{localize "CHARWIZ.Spells.Inspect"}}</p>
+      {{/if}}
+    </div>
+  </div>
+  <footer>
+    <button type="button" data-action="done">{{localize "CHARWIZ.Spells.Done"}}</button>
+  </footer>
+</div>

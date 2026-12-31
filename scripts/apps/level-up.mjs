@@ -7,6 +7,8 @@ import { SUBCLASS_SPELL_LISTS } from "../spells/plan.mjs";
 import { slotValues } from "../spells/refill.mjs";
 import { getSetting } from "../settings.mjs";
 import { describeOption, prepareSlot } from "./choice-view.mjs";
+import SpellManager from "./spell-manager.mjs";
+import { spellProgress } from "../spells/manage.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -26,13 +28,14 @@ export default class LevelUp extends HandlebarsApplicationMixin(ApplicationV2) {
       inspect: LevelUp.#onInspect,
       adjust: LevelUp.#onAdjust,
       roll: LevelUp.#onRoll,
+      manageSpells: LevelUp.#onManageSpells,
       confirm: LevelUp.#onConfirm
     }
   };
 
   static PARTS = {
     body: {
-      templates: [`${TEMPLATE_PATH}/shared/choices.hbs`], template: `${TEMPLATE_PATH}/level-up/body.hbs`,
+      templates: [`${TEMPLATE_PATH}/shared/choices.hbs`, `${TEMPLATE_PATH}/shared/spell-summary.hbs`], template: `${TEMPLATE_PATH}/level-up/body.hbs`,
       scrollable: [".charwiz-levelup-body", ".charwiz-slots", ".charwiz-preview"]
     }
   };
@@ -146,8 +149,10 @@ export default class LevelUp extends HandlebarsApplicationMixin(ApplicationV2) {
       hpBefore: this.actor.system.attributes.hp.max,
       hpAfter: engine.clone.system.attributes.hp.max,
       gained,
-      hasSlots: slots.length > 0,
-      slots: slots.map(s => prepareSlot(s, this.selections, this.inspected)),
+      // Spells are picked in their own window.
+      hasSlots: slots.some(s => s.source !== "spells"),
+      slots: slots.filter(s => s.source !== "spells").map(s => prepareSlot(s, this.selections, this.inspected)),
+      spellPicks: spellProgress(slots.filter(s => s.source === "spells"), this.selections),
       info,
       unhandled,
       spellNotes: this.#spellNotes(engine.clone),
@@ -162,6 +167,30 @@ export default class LevelUp extends HandlebarsApplicationMixin(ApplicationV2) {
     this.inspected = { slotKey: slot.key, kind: slot.kind, value };
     await this.#refresh();
     await this.render();
+  }
+
+  static async #onManageSpells() {
+    this.spellManager ??= new SpellManager({
+      id: `${this.id}-spells`,
+      host: {
+        slots: () => this.result.slots.filter(s => s.source === "spells"),
+        selections: () => this.selections,
+        toggle: async (key, value) => {
+          const slot = this.result.slots.find(s => s.key === key);
+          if ( !slot ) return;
+          this.selections[key] = toggleSelection(slot, this.selections, value);
+          await this.#refresh();
+          await this.render();
+        }
+      }
+    });
+    await this.spellManager.render({ force: true });
+  }
+
+  /** @override */
+  async close(options) {
+    await this.spellManager?.close();
+    return super.close(options);
   }
 
   static async #onToggle(event, target) {

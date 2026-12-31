@@ -2,8 +2,8 @@ import { getSetting } from "../settings.mjs";
 import { matchesRules, rulesFor } from "../content/catalog-logic.mjs";
 import { spellsMatching, uniqueByName } from "../advancement/slots.mjs";
 import {
-  expandedSpellNames, greyHeld, heldNames, highestSpellLevel, offerUnlisted, planLevelSpells, planSpells, spellsBetween,
-  spellsNamed
+  expandedSpellNames, greyHeld, heldNames, highestSpellLevel, offerUnlisted, planLevelSpells, planSpells, spellListFor,
+  spellsBetween, spellsNamed
 } from "./plan.mjs";
 
 /**
@@ -93,8 +93,9 @@ const toOption = spell => ({
 
 /** What a class needs, read from its data on the clone. */
 function readClass(cls, clone) {
-  const casting = cls.system.spellcasting;
-  const scale = id => Number(cls.scaleValues?.[id]?.value ?? 0) || 0;
+  // The class's own casting, or its subclass's (Eldritch Knight, Arcane Trickster).
+  const casting = cls.spellcasting ?? cls.system.spellcasting;
+  const scale = id => Number(cls.scaleValues?.[id]?.value ?? cls.subclass?.scaleValues?.[id]?.value ?? 0) || 0;
   const slots = Object.fromEntries(Array.from({ length: 9 }, (_, i) => [i + 1, clone.system.spells?.[`spell${i + 1}`]?.max ?? 0]));
   const pact = clone.system.spells?.pact;
   let maxLevel = highestSpellLevel(slots, (pact?.max > 0) ? (pact.level ?? 0) : 0);
@@ -105,6 +106,7 @@ function readClass(cls, clone) {
   const prepared = (casting.preparation?.formula || maxPrepared) ? Math.max(1, maxPrepared) : 0;
   return {
     identifier: cls.system.identifier || cls.identifier,
+    list: spellListFor(cls.system.identifier || cls.identifier, cls.subclass?.system.identifier || cls.subclass?.identifier),
     level: cls.system.levels || 1,
     cantrips: scale("cantrips-known"),
     known: scale("spells-known"),
@@ -116,7 +118,7 @@ function readClass(cls, clone) {
 
 /** Does this class cast spells at all? */
 export function isCaster(cls) {
-  const progression = cls.system.spellcasting?.progression;
+  const progression = (cls.spellcasting ?? cls.system.spellcasting)?.progression;
   return !!progression && (progression !== "none");
 }
 
@@ -138,7 +140,7 @@ export function spellSlots({ clone, selections, ruleset }) {
     const plan = planSpells(info);
     if ( plan.mode === "none" && !plan.cantrips ) continue;
     // A patron's expanded list adds to the class' own.
-    const pool = uniqueByName([...classSpells(info.identifier, ruleset), ...expandedSpells(clone, ruleset)]);
+    const pool = uniqueByName([...classSpells(info.list, ruleset), ...expandedSpells(clone, ruleset)]);
     const base = { source: "spells", itemName: cls.name, hostId: info.identifier, kind: "item" };
     const add = (role, title, hint, count, options) => {
       const key = `${KEY}:${info.identifier}:${role}`;
@@ -182,7 +184,7 @@ export function levelSpellSlots({ clone, classId, selections, ruleset }) {
   const cls = clone.items.get(classId);
   if ( !cls || !isCaster(cls) ) return [];
   const info = readClass(cls, clone);
-  const pool = uniqueByName([...classSpells(info.identifier, ruleset), ...expandedSpells(clone, ruleset)]);
+  const pool = uniqueByName([...classSpells(info.list, ruleset), ...expandedSpells(clone, ruleset)]);
   const listed = heldNames(pool);
   const spells = clone.items.filter(i => i.type === "spell");
 

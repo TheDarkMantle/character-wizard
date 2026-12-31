@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  expandedSpellNames, grantedSpellList, greyHeld, heldNames, highestSpellLevel, offerUnlisted, planSpells, spellKey, spellsBetween, spellsNamed, planLevelSpells } from "../scripts/spells/plan.mjs";
+  expandedSpellNames, grantedSpellList, greyHeld, heldNames, highestSpellLevel, offerUnlisted, planSpells, spellKey, spellsBetween, spellsNamed, planLevelSpells, spellListFor } from "../scripts/spells/plan.mjs";
 
 describe("planSpells", () => {
   it("gives a known caster its known spells", () => {
@@ -147,5 +147,17 @@ describe("planLevelSpells", () => {
     expect(planLevelSpells({ identifier: "bard", cantrips: 1, prepared: 2, maxLevel: 1, have }).spells).toBe(0);
     expect(planLevelSpells({ identifier: "ranger", cantrips: 0, prepared: 2, maxLevel: 0, have }))
       .toEqual({ cantrips: 0, spells: 0, book: 0, prepare: 0 });
+  });
+});
+
+describe("spellListFor", () => {
+  it("gives the Eldritch Knight and Arcane Trickster the wizard list", () => {
+    expect(spellListFor("fighter", "eldritch-knight")).toBe("wizard");
+    expect(spellListFor("rogue", "arcane-trickster")).toBe("wizard");
+  });
+
+  it("otherwise uses the class's own list", () => {
+    expect(spellListFor("cleric", "life-domain")).toBe("cleric");
+    expect(spellListFor("bard")).toBe("bard");
   });
 });

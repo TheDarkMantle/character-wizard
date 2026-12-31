@@ -40,9 +40,9 @@
       <ul>{{#each unhandled}}<li>{{this}}</li>{{/each}}</ul>
     </section>
     {{/if}}
-    {{#if subclassCaster}}
-    <p class="hint">{{localize "CHARWIZ.LevelUp.Spells"}}</p>
-    {{/if}}
+    {{#each spellNotes}}
+    <p class="hint">{{localize this}}</p>
+    {{/each}}
   </div>
   <footer class="charwiz-levelup-footer">
     {{#if remaining}}<span role="status">{{localize "CHARWIZ.LevelUp.Remaining" count=remaining}}</span>{{/if}}

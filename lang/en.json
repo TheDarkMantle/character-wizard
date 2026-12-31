@@ -334,7 +334,8 @@
       },
       "Unhandled": "The wizard can't pick these yet. Add them to the sheet yourself:",
       "Remaining": "{count} choices left",
-      "BookHint": "Add these spells to your spellbook."
+      "BookHint": "Add these spells to your spellbook.",
+      "MageHand": "Arcane Tricksters also know Mage Hand. Add it to the sheet yourself."
     }
   },
   "DND5E": {

@@ -3,6 +3,7 @@ import { runPicks } from "../advancement/simulate.mjs";
 import { adjustPoints, picksRemaining, pruneSelections, toggleSelection } from "../advancement/slots.mjs";
 import { blockedLanguageKeys } from "../content/languages.mjs";
 import { isCaster, spellItems } from "../spells/builder.mjs";
+import { SUBCLASS_SPELL_LISTS } from "../spells/plan.mjs";
 import { slotValues } from "../spells/refill.mjs";
 import { getSetting } from "../settings.mjs";
 import { describeOption, prepareSlot } from "./choice-view.mjs";
@@ -96,6 +97,18 @@ export default class LevelUp extends HandlebarsApplicationMixin(ApplicationV2) {
     }
   }
 
+  /** Spells the player has to add by hand, for a subclass that gives a class its casting. */
+  #spellNotes(clone) {
+    const cls = clone.items.get(this.classId);
+    const subclass = cls.subclass;
+    if ( !subclass || !isCaster(cls) || (cls.system.spellcasting?.progression !== "none") ) return [];
+    const id = subclass.system.identifier || subclass.identifier;
+    if ( !SUBCLASS_SPELL_LISTS[id] ) return ["CHARWIZ.LevelUp.Spells"];
+    // The Arcane Trickster also gets Mage Hand, which the imported data doesn't grant.
+    const hasMageHand = clone.items.some(i => (i.type === "spell") && (i.name.toLowerCase() === "mage hand"));
+    return ((id === "arcane-trickster") && !hasMageHand) ? ["CHARWIZ.LevelUp.MageHand"] : [];
+  }
+
   /** @override */
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
@@ -137,8 +150,7 @@ export default class LevelUp extends HandlebarsApplicationMixin(ApplicationV2) {
       slots: slots.map(s => prepareSlot(s, this.selections, this.inspected)),
       info,
       unhandled,
-      // A subclass that casts (Eldritch Knight, Arcane Trickster) on a class that doesn't isn't handled yet.
-      subclassCaster: !isCaster(this.classItem) && !!engine.clone.items.some(i => (i.type === "subclass") && isCaster(i)),
+      spellNotes: this.#spellNotes(engine.clone),
       remaining: picksRemaining(slots, this.selections),
       blocked: (picksRemaining(slots, this.selections) > 0) || (engine.unresolved.length > 0)
     };

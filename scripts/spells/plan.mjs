@@ -67,6 +67,18 @@ export function planLevelSpells({ identifier, cantrips = 0, prepared = 0, maxLev
   };
 }
 
+/** Subclasses that give a non-casting class its spells, with the class list they pick from (2024). */
+export const SUBCLASS_SPELL_LISTS = Object.freeze({ "eldritch-knight": "wizard", "arcane-trickster": "wizard" });
+
+/**
+ * The spell list a character's class picks from.
+ * @param {string} classIdentifier
+ * @param {string} [subclassIdentifier]
+ */
+export function spellListFor(classIdentifier, subclassIdentifier) {
+  return SUBCLASS_SPELL_LISTS[subclassIdentifier] ?? classIdentifier;
+}
+
 /** The highest spell level with slots, from a map of slot maximums by level ({ 1: 2, 2: 0 }) and the pact slot level. */
 export function highestSpellLevel(slotMaximums = {}, pactLevel = 0) {
   const levels = Object.entries(slotMaximums).filter(([, max]) => max > 0).map(([level]) => Number(level));

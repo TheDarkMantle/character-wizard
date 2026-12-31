@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Added: Eldritch Knight and Arcane Trickster spells at level-up (2024).** They pick cantrips and prepared spells from the Wizard list, with the counts from their subclass. The imported Arcane Trickster doesn't grant Mage Hand, so the level-up window reminds you to add it. Not yet tried in Foundry.
+
 ## 0.9.1
 
 - **Changed: the sheet's "Additional Spells" heading now reads "Feature & Item Spells".** It holds the spells cast through a feature or item (an invocation, a wand or staff), which use that source's own uses, next to the same spell cast with a slot. This renames dnd5e's heading on every sheet while the module is on (English).

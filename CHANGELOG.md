@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.8.2
 
 - **Fixed: the level-up window didn't open in 0.8.1.** Its template had two top-level elements, which Foundry refuses to render. A test now checks every window template.
 

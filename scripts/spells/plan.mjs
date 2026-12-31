@@ -79,6 +79,20 @@ export function spellListFor(classIdentifier, subclassIdentifier) {
   return SUBCLASS_SPELL_LISTS[subclassIdentifier] ?? classIdentifier;
 }
 
+/** Who may replace a spell on gaining a level (2024). Spells changed on a long rest are left to the sheet. */
+const SWAPPERS = new Set(["bard", "sorcerer", "warlock", "eldritch-knight", "arcane-trickster"]);
+
+/**
+ * How many of the spells already known a level-up may replace.
+ * @param {string} classIdentifier
+ * @param {string} [subclassIdentifier]
+ * @returns {{ cantrips: number, spells: number }}
+ */
+export function swapAllowance(classIdentifier, subclassIdentifier) {
+  const n = (SWAPPERS.has(classIdentifier) || SWAPPERS.has(subclassIdentifier)) ? 1 : 0;
+  return { cantrips: n, spells: n };
+}
+
 /** The highest spell level with slots, from a map of slot maximums by level ({ 1: 2, 2: 0 }) and the pact slot level. */
 export function highestSpellLevel(slotMaximums = {}, pactLevel = 0) {
   const levels = Object.entries(slotMaximums).filter(([, max]) => max > 0).map(([level]) => Number(level));

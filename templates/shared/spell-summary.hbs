@@ -3,6 +3,9 @@
     {{#each spellPicks}}
     <li class="{{#if complete}}complete{{/if}}">
       <strong>{{title}}</strong> {{picked}}/{{count}}
+      {{#if swaps}}
+      · {{#if isCantrips}}{{localize "CHARWIZ.Spells.RemovedCantrips" removed=removed swaps=swaps}}{{else}}{{localize "CHARWIZ.Spells.RemovedSpells" removed=removed swaps=swaps}}{{/if}}
+      {{/if}}
       {{#if names.length}}<span>{{#each names}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}</span>{{/if}}
     </li>
     {{/each}}

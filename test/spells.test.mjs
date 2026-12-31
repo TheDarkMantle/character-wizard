@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  expandedSpellNames, grantedSpellList, greyHeld, heldNames, highestSpellLevel, offerUnlisted, planSpells, spellKey, spellsBetween, spellsNamed, planLevelSpells, spellListFor } from "../scripts/spells/plan.mjs";
+  expandedSpellNames, grantedSpellList, greyHeld, heldNames, highestSpellLevel, offerUnlisted, planSpells, spellKey, spellsBetween, spellsNamed, planLevelSpells, spellListFor, swapAllowance } from "../scripts/spells/plan.mjs";
 
 describe("planSpells", () => {
   it("gives a known caster its known spells", () => {
@@ -159,5 +159,16 @@ describe("spellListFor", () => {
   it("otherwise uses the class's own list", () => {
     expect(spellListFor("cleric", "life-domain")).toBe("cleric");
     expect(spellListFor("bard")).toBe("bard");
+  });
+});
+
+describe("swapAllowance", () => {
+  it("lets the classes that change spells only on level-up swap one of each", () => {
+    for ( const id of ["bard", "sorcerer", "warlock"] ) expect(swapAllowance(id)).toEqual({ cantrips: 1, spells: 1 });
+    expect(swapAllowance("fighter", "eldritch-knight")).toEqual({ cantrips: 1, spells: 1 });
+  });
+
+  it("leaves long-rest casters to the sheet", () => {
+    for ( const id of ["cleric", "druid", "wizard", "paladin", "ranger"] ) expect(swapAllowance(id)).toEqual({ cantrips: 0, spells: 0 });
   });
 });

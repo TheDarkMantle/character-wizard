@@ -184,7 +184,9 @@
         "known": "Known",
         "prepared": "Prepared"
       },
-      "Prepare": "Prepare {name}"
+      "Prepare": "Prepare {name}",
+      "RemovedCantrips": "Cantrips removed {removed}/{swaps}",
+      "RemovedSpells": "Spells removed {removed}/{swaps}"
     },
     "Choices": {
       "Hint": "{name} asks you to decide the following. Click an option's name to read about it, and tick it to choose it.",

@@ -8,7 +8,7 @@ import { slotValues } from "../spells/refill.mjs";
 import { getSetting } from "../settings.mjs";
 import { describeOption, prepareSlot } from "./choice-view.mjs";
 import SpellManager from "./spell-manager.mjs";
-import { spellProgress } from "../spells/manage.mjs";
+import { spellProgress, toggleSpell } from "../spells/manage.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -46,6 +46,8 @@ export default class LevelUp extends HandlebarsApplicationMixin(ApplicationV2) {
     this.classId = actor.itemTypes.class[0].id;
     /** Chosen option values by slot key. */
     this.selections = {};
+    /** Slots the player has changed, so a starting selection isn't put back. */
+    this.touched = new Set();
     this.inspected = null;
     this.descriptions = new Map();
     /** The last simulation of the new level, or null when it has to be run again. */
@@ -92,8 +94,16 @@ export default class LevelUp extends HandlebarsApplicationMixin(ApplicationV2) {
   async #refresh() {
     for ( let pass = 0; pass < 4; pass++ ) {
       const result = await this.#build();
+      // A slot that starts with something ticked (the spells already known) begins that way.
+      let started = false;
+      for ( const slot of result.slots ) {
+        if ( slot.defaultSelection && !this.touched.has(slot.key) && (this.selections[slot.key] === undefined) ) {
+          this.selections[slot.key] = [...slot.defaultSelection];
+          started = true;
+        }
+      }
       const pruned = pruneSelections(result.slots, this.selections);
-      const changed = JSON.stringify(Object.entries(pruned).sort()) !== JSON.stringify(Object.entries(this.selections).sort());
+      const changed = started || JSON.stringify(Object.entries(pruned).sort()) !== JSON.stringify(Object.entries(this.selections).sort());
       this.selections = pruned;
       this.result = result;
       if ( !changed ) break;
@@ -178,7 +188,8 @@ export default class LevelUp extends HandlebarsApplicationMixin(ApplicationV2) {
         toggle: async (key, value) => {
           const slot = this.result.slots.find(s => s.key === key);
           if ( !slot ) return;
-          this.selections[key] = toggleSelection(slot, this.selections, value);
+          this.touched.add(key);
+          this.selections[key] = toggleSpell(slot, this.selections, value);
           await this.#refresh();
           await this.render();
         }
@@ -239,7 +250,17 @@ export default class LevelUp extends HandlebarsApplicationMixin(ApplicationV2) {
       }
       const level = this.newLevel;
       const spellSlots = slots.filter(s => s.source === "spells");
-      const spells = await spellItems(spellSlots, this.selections);
+      // Old spells still ticked are already on the sheet; ones unticked come off it.
+      const added = {};
+      for ( const slot of spellSlots ) {
+        const chosen = this.selections[slot.key] ?? [];
+        const old = new Set(slot.swaps ? slot.current.map(c => c.value) : []);
+        added[slot.key] = chosen.filter(v => !old.has(v));
+        for ( const value of old ) {
+          if ( !chosen.includes(value) ) engine.clone.items.delete(value.split(".").pop());
+        }
+      }
+      const spells = await spellItems(spellSlots, added);
       if ( spells.length ) engine.clone.updateSource({ items: spells });
       // A Wizard can prepare a spell that was already in the book.
       for ( const slot of spellSlots.filter(s => s.spell.role === "prepared") ) {

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **Added: swapping a spell at level-up.** A Bard, Sorcerer, Warlock, Eldritch Knight or Arcane Trickster can untick one cantrip and one spell they already have and pick replacements. Manage Spells shows "Spells removed 0/1". Not yet tried in Foundry.
+- **Changed: spell counts show the whole total for the level** (for example 5/6), not only the new picks.
+
 ## 0.9.4
 
 - **Changed: a Wizard's rows in Manage Spells** read "Known" tick, spell name, then a "Prepared" tick on the right.

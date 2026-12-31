@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { spellProgress, spellRows } from "../scripts/spells/manage.mjs";
+import { spellProgress, spellRows, toggleSpell } from "../scripts/spells/manage.mjs";
 
 const option = (value, level, extra = {}) => ({ value, label: value, level, ...extra });
 const cantrips = { key: "c", title: "Cantrips", count: 1, spell: { role: "cantrips" },
@@ -39,5 +39,38 @@ describe("spellRows", () => {
 describe("spellProgress", () => {
   it("counts picks and names them", () => {
     expect(spellProgress([spells], { s: ["Sleep"] })[0]).toMatchObject({ picked: 1, count: 2, names: ["Sleep"], complete: false });
+  });
+});
+
+describe("swapping", () => {
+  const old = [option("Bane", 1), option("Sleep", 1)];
+  const slot = { key: "s", title: "Prepared", count: 3, swaps: 1, current: old, spell: { role: "spells" },
+    options: [...old, option("Aid", 1), option("Jump", 1)] };
+
+  it("allows one old spell to be unticked and no second", () => {
+    let chosen = toggleSpell(slot, { s: ["Bane", "Sleep"] }, "Bane");
+    expect(chosen).toEqual(["Sleep"]);
+    chosen = toggleSpell(slot, { s: chosen }, "Sleep");
+    expect(chosen).toEqual(["Sleep"]);
+  });
+
+  it("lets the unticked spell be ticked again", () => {
+    expect(toggleSpell(slot, { s: ["Sleep"] }, "Bane")).toEqual(["Sleep", "Bane"]);
+  });
+
+  it("locks the other old spells once one is removed", () => {
+    const rows = spellRows([slot], { s: ["Sleep"] })[0].rows;
+    const mark = name => rows.find(r => r.name === name).marks[0];
+    expect(mark("Sleep")).toMatchObject({ checked: true, disabled: true });
+    expect(mark("Bane")).toMatchObject({ checked: false, disabled: false });
+  });
+
+  it("counts the whole total and what was removed", () => {
+    expect(spellProgress([slot], { s: ["Sleep", "Aid"] })[0]).toMatchObject({ picked: 2, count: 3, removed: 1, swaps: 1 });
+  });
+
+  it("counts fixed spells in the total where nothing can be swapped", () => {
+    const cleric = { key: "c", count: 1, current: old, spell: { role: "spells" }, options: [option("Aid", 1)] };
+    expect(spellProgress([cleric], {})[0]).toMatchObject({ picked: 2, count: 3, removed: 2, swaps: 0 });
   });
 });

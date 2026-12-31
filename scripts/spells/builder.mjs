@@ -3,7 +3,7 @@ import { matchesRules, rulesFor } from "../content/catalog-logic.mjs";
 import { spellsMatching, uniqueByName } from "../advancement/slots.mjs";
 import {
   expandedSpellNames, greyHeld, heldNames, highestSpellLevel, offerUnlisted, planLevelSpells, planSpells, spellListFor,
-  spellsBetween, spellsNamed
+  spellsBetween, spellsNamed, swapAllowance
 } from "./plan.mjs";
 
 /**
@@ -213,13 +213,19 @@ export function levelSpellSlots({ clone, classId, selections, ruleset }) {
     book: existing(leveledOwn),
     prepared: existing(leveledOwn.filter(i => i.system.prepared === 1))
   };
-  const add = (role, title, hint, count, options) => {
+  const allowance = swapAllowance(info.identifier, cls.subclass?.system.identifier || cls.subclass?.identifier);
+  const add = (role, title, hint, count, offered) => {
+    // A class that may replace a spell lists the old ones among the choices, ticked, and asks for the whole total.
+    const swaps = (allowance[role] && current[role]?.length) ? allowance[role] : 0;
+    const kept = swaps ? current[role] : [];
+    const names = heldNames(kept.map(k => ({ name: k.label })));
+    const options = swaps ? [...kept, ...offered.filter(o => !names.has(o.label.toLowerCase()))] : offered;
     // Never ask for more than there is to pick.
-    const needed = Math.min(count, options.filter(o => !o.disabled).length);
+    const needed = kept.length + Math.min(count, offered.filter(o => !o.disabled).length);
     if ( !needed ) return;
     const key = `${KEY}:level:${info.identifier}:${role}`;
     out.push({ source: "spells", itemName: cls.name, hostId: info.identifier, kind: "item", key, title, hint, count: needed,
-      options, current: current[role], spell: { identifier: info.identifier, method: info.method, role } });
+      options, current: current[role], swaps, ...(swaps ? { defaultSelection: kept.map(k => k.value) } : {}), spell: { identifier: info.identifier, method: info.method, role } });
   };
   const offer = list => greyHeld(list.map(toOption), held);
 

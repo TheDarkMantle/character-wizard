@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.8.1
 
 - **Added: choices at level-up (2024).** The level-up window now asks for what the new level needs: subclass, ability score increase or a feat (with the feat's own choices), Expertise, skills and other picks, using the same choice panels as creation. Level Up stays disabled until they are made. New spells still have to be added by hand.
 - **Changed: more space in the level-up window**, around the roll button and between the new features.

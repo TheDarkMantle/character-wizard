@@ -257,10 +257,12 @@
   .charwiz-spell-list li.inspected { outline: 1px solid var(--color-border-highlight, currentColor); }
   .charwiz-spell-list li.known { opacity: 0.5; }
   .charwiz-spell-list button { width: auto; min-height: 0; border: none; background: none; }
-  .charwiz-spell-list .charwiz-check { flex: 0 0 auto; display: flex; align-items: center; gap: 0.25rem; }
+  .charwiz-spell-list .charwiz-check { width: max-content; flex: 0 0 auto; display: flex; align-items: center; gap: 0.25rem; }
   .charwiz-spell-list .charwiz-check.checked { color: var(--color-level-success, green); }
   .charwiz-spell-list .charwiz-check span { font-size: var(--font-size-12); }
-  .charwiz-spell-name { flex: 1; justify-content: flex-start; text-align: left; }
+  /* The name always keeps its room; the ticks take only what they need. */
+  .charwiz-spell-list .charwiz-spell-name { flex: 1 1 auto; min-width: 10rem; justify-content: flex-start; text-align: left; }
+  .charwiz-spell-list .charwiz-prepared { margin-left: auto; }
   .charwiz-spell-name img { border: none; border-radius: 3px; }
   .charwiz-spell-manager footer { display: flex; justify-content: flex-end; }
   .charwiz-spell-manager footer button { width: auto; }

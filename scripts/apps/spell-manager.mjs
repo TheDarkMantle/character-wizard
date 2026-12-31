@@ -55,14 +55,21 @@ export default class SpellManager extends HandlebarsApplicationMixin(Application
       ...context,
       progress: spellProgress(slots, selections),
       levels: groups.map(g => ({ level: g.level, label: label(g.level), active: !this.hidden.has(g.level) })),
+      named,
       groups: groups.filter(g => !this.hidden.has(g.level)).map(g => ({
         label: label(g.level),
-        rows: g.rows.map(row => ({
-          ...row,
-          inspected: row.value === this.inspected,
-          marks: row.marks.map(m => ({ ...m, value: row.value, name: row.name,
-            label: named ? game.i18n.localize(`CHARWIZ.Spells.Mark.${m.role}`) : "" }))
-        }))
+        rows: g.rows.map(row => {
+          const marks = row.marks.map(m => ({ ...m, value: row.value, name: row.name }));
+          // A Wizard reads "Known" before the name and "Prepared" after it; cantrips are always prepared.
+          const prepared = marks.find(m => m.role === "prepared");
+          return {
+            ...row,
+            inspected: row.value === this.inspected,
+            known: row.known,
+            marks: marks.filter(m => m.role !== "prepared"),
+            prepared: (named && (g.level > 0)) ? (prepared ?? { disabled: true, name: row.name }) : null
+          };
+        })
       })),
       info: this.inspected ? await describeOption({ kind: "item", value: this.inspected }, this.descriptions) : null
     };

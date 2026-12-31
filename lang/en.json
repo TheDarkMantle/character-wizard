@@ -181,11 +181,10 @@
       "ShowLevels": "Spell levels to show",
       "Inspect": "Click a spell's name to read about it.",
       "Mark": {
-        "cantrips": "Cantrip",
-        "book": "Book",
-        "prepared": "Prepared",
-        "spells": "Spell"
-      }
+        "known": "Known",
+        "prepared": "Prepared"
+      },
+      "Prepare": "Prepare {name}"
     },
     "Choices": {
       "Hint": "{name} asks you to decide the following. Click an option's name to read about it, and tick it to choose it.",

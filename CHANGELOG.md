@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Changed: a Wizard's rows in Manage Spells** read "Known" tick, spell name, then a "Prepared" tick on the right.
+
 ## 0.9.3
 
 - **Changed: class spells are picked in a new Manage Spells window**, in creation and level-up. One list grouped by cantrips and spell level, with buttons to show or hide each level, the spells you already have ticked, and the highlighted spell's details on the right. A Wizard's rows have separate Book and Prepared ticks. Spells from species and feats are still picked with the other choices. Swapping old spells is not in yet.

@@ -336,5 +336,12 @@
       "Remaining": "{count} choices left",
       "BookHint": "Add these spells to your spellbook."
     }
+  },
+  "DND5E": {
+    "CAST": {
+      "SECTIONS": {
+        "Spellbook": "Feature & Item Spells"
+      }
+    }
   }
 }

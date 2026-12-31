@@ -318,7 +318,7 @@
       "Maximum": "Maximum hit points: {before} → {after}",
       "Gained": "You get",
       "NoFeatures": "No new features at this level.",
-      "Spells": "Add any new spells yourself for now.",
+      "Spells": "Your subclass casts spells. Add them to the sheet yourself for now.",
       "Confirm": "Level Up",
       "Done": "{name} is now level {level}.",
       "Failed": "Character Wizard couldn't level up this character. See the console for details.",
@@ -333,7 +333,8 @@
         "feat": "Pick a feat you qualify for instead of the plain increase."
       },
       "Unhandled": "The wizard can't pick these yet. Add them to the sheet yourself:",
-      "Remaining": "{count} choices left"
+      "Remaining": "{count} choices left",
+      "BookHint": "Add these spells to your spellbook."
     }
   }
 }

@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  expandedSpellNames, grantedSpellList, greyHeld, heldNames, highestSpellLevel, offerUnlisted, planSpells, spellKey, spellsBetween, spellsNamed
-} from "../scripts/spells/plan.mjs";
+  expandedSpellNames, grantedSpellList, greyHeld, heldNames, highestSpellLevel, offerUnlisted, planSpells, spellKey, spellsBetween, spellsNamed, planLevelSpells } from "../scripts/spells/plan.mjs";
 
 describe("planSpells", () => {
   it("gives a known caster its known spells", () => {
@@ -126,5 +125,27 @@ describe("grantedSpellList", () => {
     expect(grantedSpellList("<p>Feat: Magic Initiate</p>", "Magic Initiate", lists)).toBeNull();
     expect(grantedSpellList("<p>Feat: Magic Initiate (Bard)</p>", "Magic Initiate", lists)).toBeNull();
     expect(grantedSpellList(undefined, "Magic Initiate", lists)).toBeNull();
+  });
+});
+
+describe("planLevelSpells", () => {
+  const have = { cantrips: 2, prepared: 4 };
+
+  it("asks only for what the new level adds", () => {
+    expect(planLevelSpells({ identifier: "bard", cantrips: 2, prepared: 5, maxLevel: 1, have }))
+      .toEqual({ cantrips: 0, spells: 1, book: 0, prepare: 0 });
+    expect(planLevelSpells({ identifier: "cleric", cantrips: 4, prepared: 7, maxLevel: 2, have: { cantrips: 3, prepared: 6 } }))
+      .toEqual({ cantrips: 1, spells: 1, book: 0, prepare: 0 });
+  });
+
+  it("gives a Wizard two book spells and the extra preparations", () => {
+    expect(planLevelSpells({ identifier: "wizard", cantrips: 3, prepared: 5, maxLevel: 1, have: { cantrips: 3, prepared: 4 } }))
+      .toEqual({ cantrips: 0, spells: 0, book: 2, prepare: 1 });
+  });
+
+  it("never goes negative, and picks no levelled spells without slots", () => {
+    expect(planLevelSpells({ identifier: "bard", cantrips: 1, prepared: 2, maxLevel: 1, have }).spells).toBe(0);
+    expect(planLevelSpells({ identifier: "ranger", cantrips: 0, prepared: 2, maxLevel: 0, have }))
+      .toEqual({ cantrips: 0, spells: 0, book: 0, prepare: 0 });
   });
 });

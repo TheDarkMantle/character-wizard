@@ -44,6 +44,29 @@ export function planSpells({ identifier, level = 1, cantrips = 0, known = 0, pre
   return empty;
 }
 
+/**
+ * What a class picks on gaining a level: only the difference between what the new level allows and what the character
+ * already has. A Wizard also writes two more spells into the spellbook.
+ * @param {object} input
+ * @param {string} input.identifier     Class identifier.
+ * @param {number} [input.cantrips=0]   Cantrips known at the new level.
+ * @param {number} [input.prepared=0]   Spells the class can prepare at the new level (or knows).
+ * @param {number} [input.maxLevel=0]   Highest spell level the character has slots for.
+ * @param {{cantrips: number, prepared: number}} input.have  The class's own spells the character has now.
+ * @returns {{ cantrips: number, spells: number, book: number, prepare: number }}
+ */
+export function planLevelSpells({ identifier, cantrips = 0, prepared = 0, maxLevel = 0, have }) {
+  const need = (target, held) => Math.max(0, Math.floor(target) - held);
+  const casts = maxLevel >= 1;
+  const wizard = identifier === "wizard";
+  return {
+    cantrips: need(cantrips, have.cantrips),
+    spells: (casts && !wizard) ? need(prepared, have.prepared) : 0,
+    book: (casts && wizard) ? WIZARD_BOOK_PER_LEVEL : 0,
+    prepare: (casts && wizard) ? need(prepared, have.prepared) : 0
+  };
+}
+
 /** The highest spell level with slots, from a map of slot maximums by level ({ 1: 2, 2: 0 }) and the pact slot level. */
 export function highestSpellLevel(slotMaximums = {}, pactLevel = 0) {
   const levels = Object.entries(slotMaximums).filter(([, max]) => max > 0).map(([level]) => Number(level));

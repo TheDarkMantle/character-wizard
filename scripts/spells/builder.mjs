@@ -2,7 +2,8 @@ import { getSetting } from "../settings.mjs";
 import { matchesRules, rulesFor } from "../content/catalog-logic.mjs";
 import { spellsMatching, uniqueByName } from "../advancement/slots.mjs";
 import {
-  expandedSpellNames, greyHeld, heldNames, highestSpellLevel, offerUnlisted, planSpells, spellsBetween, spellsNamed
+  expandedSpellNames, greyHeld, heldNames, highestSpellLevel, offerUnlisted, planLevelSpells, planSpells, spellsBetween,
+  spellsNamed
 } from "./plan.mjs";
 
 /**
@@ -164,6 +165,65 @@ export function spellSlots({ clone, selections, ruleset }) {
           Math.min(plan.prepared, plan.spells), inBook);
       }
     }
+  }
+  return out;
+}
+
+/**
+ * The spell choices for one new class level.
+ * @param {object} input
+ * @param {Actor5e} input.clone  The simulated actor, with the class already at its new level.
+ * @param {string} input.classId
+ * @param {Record<string, string[]>} input.selections
+ * @param {{rules: string, untagged: string}} input.ruleset
+ * @returns {import("../advancement/slots.mjs").ChoiceSlot[]}
+ */
+export function levelSpellSlots({ clone, classId, selections, ruleset }) {
+  const cls = clone.items.get(classId);
+  if ( !cls || !isCaster(cls) ) return [];
+  const info = readClass(cls, clone);
+  const pool = uniqueByName([...classSpells(info.identifier, ruleset), ...expandedSpells(clone, ruleset)]);
+  const listed = heldNames(pool);
+  const spells = clone.items.filter(i => i.type === "spell");
+
+  // The class's own picks: not spells a feature granted, and not ones always prepared. A spell added by hand has no
+  // source, so it counts when it is on the class's list.
+  const own = spells.filter(i => {
+    if ( i.flags.dnd5e?.advancementOrigin || (i.system.prepared === 2) ) return false;
+    const source = i.system.sourceItem;
+    return source ? (source === `class:${info.identifier}`) : listed.has(i.name.toLowerCase());
+  });
+  const leveledOwn = own.filter(i => i.system.level > 0);
+  const plan = planLevelSpells({
+    identifier: info.identifier, cantrips: info.cantrips, prepared: info.known || info.prepared, maxLevel: info.maxLevel,
+    have: { cantrips: own.length - leveledOwn.length, prepared: leveledOwn.filter(i => i.system.prepared === 1).length }
+  });
+
+  const held = heldNames(spells);
+  const localize = key => game.i18n.localize(key);
+  const out = [];
+  const add = (role, title, hint, count, options) => {
+    // Never ask for more than there is to pick.
+    const needed = Math.min(count, options.filter(o => !o.disabled).length);
+    if ( !needed ) return;
+    const key = `${KEY}:level:${info.identifier}:${role}`;
+    out.push({ source: "spells", itemName: cls.name, hostId: info.identifier, kind: "item", key, title, hint, count: needed,
+      options, spell: { identifier: info.identifier, method: info.method, role } });
+  };
+  const offer = list => greyHeld(list.map(toOption), held);
+
+  add("cantrips", localize("CHARWIZ.Spells.Cantrips"), localize("CHARWIZ.Spells.CantripsHint"), plan.cantrips,
+    offer(spellsMatching(pool, { level: "0" })));
+  const leveled = spellsBetween(pool, 1, info.maxLevel);
+  add("spells", localize("CHARWIZ.Spells.Prepared"), localize("CHARWIZ.Spells.PreparedHint"), plan.spells, offer(leveled));
+  add("book", localize("CHARWIZ.Spells.Book"), localize("CHARWIZ.LevelUp.BookHint"), plan.book, offer(leveled));
+  if ( plan.prepare ) {
+    // Preparing comes from the spellbook: what is already in it unprepared, and what was just added.
+    const inBook = leveledOwn.filter(i => !i.system.prepared)
+      .map(i => ({ value: i.uuid, uuid: i.uuid, label: i.name, img: i.img }));
+    const added = new Set(selections[`${KEY}:level:${info.identifier}:book`] ?? []);
+    add("prepared", localize("CHARWIZ.Spells.Prepared"), localize("CHARWIZ.Spells.PreparedFromBookHint"), plan.prepare,
+      [...inBook, ...leveled.filter(s => added.has(s.uuid)).map(toOption)]);
   }
   return out;
 }

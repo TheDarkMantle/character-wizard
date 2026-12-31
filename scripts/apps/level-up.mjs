@@ -2,6 +2,7 @@ import { MODULE_ID, TEMPLATE_PATH } from "../constants.mjs";
 import { runPicks } from "../advancement/simulate.mjs";
 import { adjustPoints, picksRemaining, pruneSelections, toggleSelection } from "../advancement/slots.mjs";
 import { blockedLanguageKeys } from "../content/languages.mjs";
+import { isCaster, spellItems } from "../spells/builder.mjs";
 import { getSetting } from "../settings.mjs";
 import { describeOption, prepareSlot } from "./choice-view.mjs";
 
@@ -11,8 +12,7 @@ const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const ROLL_FLAG = "hpRoll";
 
 /**
- * Raise a character's class by one level: hit points, what the level grants, and the choices it asks for. New spells
- * aren't picked here yet.
+ * Raise a character's class by one level: hit points, what the level grants, the choices it asks for and new spells.
  */
 export default class LevelUp extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
@@ -136,7 +136,8 @@ export default class LevelUp extends HandlebarsApplicationMixin(ApplicationV2) {
       slots: slots.map(s => prepareSlot(s, this.selections, this.inspected)),
       info,
       unhandled,
-      spellcaster: !["", "none", undefined].includes(this.classItem.system.spellcasting?.progression),
+      // A subclass that casts (Eldritch Knight, Arcane Trickster) on a class that doesn't isn't handled yet.
+      subclassCaster: !isCaster(this.classItem) && !!engine.clone.items.some(i => (i.type === "subclass") && isCaster(i)),
       remaining: picksRemaining(slots, this.selections),
       blocked: (picksRemaining(slots, this.selections) > 0) || (engine.unresolved.length > 0)
     };
@@ -195,6 +196,16 @@ export default class LevelUp extends HandlebarsApplicationMixin(ApplicationV2) {
         return this.render();
       }
       const level = this.newLevel;
+      const spellSlots = slots.filter(s => s.source === "spells");
+      const spells = await spellItems(spellSlots, this.selections);
+      if ( spells.length ) engine.clone.updateSource({ items: spells });
+      // A Wizard can prepare a spell that was already in the book.
+      for ( const slot of spellSlots.filter(s => s.spell.role === "prepared") ) {
+        for ( const uuid of this.selections[slot.key] ?? [] ) {
+          // An item on this actor: its id ends the UUID. A newly picked spell has no match and is already prepared.
+          engine.clone.items.get(uuid.split(".").pop())?.updateSource({ "system.prepared": 1 });
+        }
+      }
       await engine.commit();
       await this.actor.unsetFlag(MODULE_ID, ROLL_FLAG);
       ui.notifications.info(game.i18n.format("CHARWIZ.LevelUp.Done", { name: this.actor.name, level }));

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Fixed: a new or levelled caster couldn't cast anything until a long rest.** dnd5e leaves a class's spell slots (and Pact Magic slots) empty. A new character now starts with all of them, and level-up adds the slots the level gained. Characters already built need one long rest.
+
 ## 0.9.0
 
 - **Added: new spells at level-up (2024).** A caster picks the cantrips and prepared spells the new level adds, and a Wizard adds two spells to the spellbook and prepares from it. Only the difference is asked for: the wizard counts the spells the class already has on the sheet, leaving out spells a feature or feat granted. Swapping an old spell, and spells for Eldritch Knight and Arcane Trickster, are not handled yet.

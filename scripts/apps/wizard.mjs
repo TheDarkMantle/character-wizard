@@ -1,6 +1,7 @@
 import { MODULE_ID, STEP_ORDER, TEMPLATE_PATH } from "../constants.mjs";
 import { worldRules } from "../content/catalog.mjs";
 import { senseVision } from "../token/vision.mjs";
+import { slotValues } from "../spells/refill.mjs";
 import { describeOption, prepareSlot } from "./choice-view.mjs";
 import { classDisplayNames, groupSpecies, searchEntries } from "../content/catalog-logic.mjs";
 import { buildBoard } from "../advancement/read.mjs";
@@ -1225,6 +1226,8 @@ export default class CharacterWizard extends HandlebarsApplicationMixin(Applicat
       engine.clone.reset();
       const maxHP = engine.clone.system.attributes?.hp?.max;
       if ( maxHP > 0 ) engine.clone.updateSource({ "system.attributes.hp.value": maxHP });
+      // And with every spell slot.
+      engine.clone.updateSource(slotValues(engine.clone.system.spells));
       // The prototype token gets the sight the senses give (a Dwarf's darkvision).
       const vision = senseVision(engine.clone);
       if ( vision ) engine.clone.updateSource({ prototypeToken: vision });

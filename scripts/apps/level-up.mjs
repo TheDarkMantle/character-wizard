@@ -3,6 +3,7 @@ import { runPicks } from "../advancement/simulate.mjs";
 import { adjustPoints, picksRemaining, pruneSelections, toggleSelection } from "../advancement/slots.mjs";
 import { blockedLanguageKeys } from "../content/languages.mjs";
 import { isCaster, spellItems } from "../spells/builder.mjs";
+import { slotValues } from "../spells/refill.mjs";
 import { getSetting } from "../settings.mjs";
 import { describeOption, prepareSlot } from "./choice-view.mjs";
 
@@ -206,6 +207,9 @@ export default class LevelUp extends HandlebarsApplicationMixin(ApplicationV2) {
           engine.clone.items.get(uuid.split(".").pop())?.updateSource({ "system.prepared": 1 });
         }
       }
+      // Newly gained spell slots are ready to use; spent ones stay spent.
+      engine.clone.reset();
+      engine.clone.updateSource(slotValues(engine.clone.system.spells, this.actor.system.spells));
       await engine.commit();
       await this.actor.unsetFlag(MODULE_ID, ROLL_FLAG);
       ui.notifications.info(game.i18n.format("CHARWIZ.LevelUp.Done", { name: this.actor.name, level }));

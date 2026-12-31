@@ -114,6 +114,13 @@ find the button. Notes for when level-up is built:
 - **Feat prerequisites need the character's level** when a feat choice appears at level 4, 8 and so on; the check in
   `advancement/simulate.mjs` reads the clone's level, so it should follow automatically, but test it.
 
+## Older backgrounds under 2024 rules (noted 2026-12-31, probably post-1.0)
+
+The Drakkenheim backgrounds give no ability score increase, and the wizard offers no way to take one. The 2024 Player's
+Handbook covers this: a background from an older book gives +2/+1 or +1/+1/+1 to abilities of the player's choice, and
+an Origin feat if it has none. The wizard should offer both when a background used in a 2024 world has no ability score
+advancement (and no feat). Applies to any 2014 background offered through "Any rules version", not only Drakkenheim.
+
 ## Similar modules (reference only)
 - "Character Builder" (dnd5e-character-builder). Shawn tried it and didn't like it.
 - plaksiy/foundry-charecter-creator; Simple DnD5e Character Creator (IainFielding).

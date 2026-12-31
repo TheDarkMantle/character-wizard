@@ -105,6 +105,7 @@ dialogs, so later level-ups and undo keep working and homebrew with native advan
 ## Next
 1. Test the personality and details steps as a player, and the 2024 builds as a player on blank sheets. Maybe a Review reminder for imports that lack a starting item the description names (the Guide's Quiver, the Wizard's Spellbook).
 2. Tasha's languages and proficiency swaps (see `docs/PLAN.md`).
+   Post-1.0: older backgrounds in a 2024 world get no ability increase or Origin feat (see `docs/PLAN.md`).
 3. Players without Create Actor permission build onto a GM-provided blank actor.
 4. Later: level-up from the sheet (see "Level-up: things to watch" in `docs/PLAN.md`: patron spells in both editions), including multiclassing. Shawn also wants the wizard to **notice a level-up and open
    (or offer) itself automatically**; see "Level-up prompt" in `docs/PLAN.md`.

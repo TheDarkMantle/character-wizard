@@ -6,7 +6,7 @@ import {
 } from "./slots.mjs";
 import { isDraconicAncestry, stripTitlePrefix, traitOptionLabel, traitTitleKey } from "./naming.mjs";
 import { featPrerequisites, matchesRules, rulesFor, subclassesFor } from "../content/catalog-logic.mjs";
-import { isCaster, spellSlots } from "../spells/builder.mjs";
+import { anySpells, isCaster, spellSlots } from "../spells/builder.mjs";
 import { grantedSpellList } from "../spells/plan.mjs";
 import { describedFeatName, featUuidNamed } from "../content/background-feat.mjs";
 import { mergePrerequisites, textPrerequisites } from "../content/feat-prerequisites.mjs";
@@ -110,13 +110,16 @@ export async function runPicks({ actor, picks, selections, catalog, blocked = ne
 
   /**
    * Spells an open spell choice can offer, from the system's spell lists, kept to the world's ruleset.
-   * Returns null when the restriction can't be resolved here (no list, or a level relative to the character).
+   * With no list, any spell of the level and school. Returns null when the restriction can't be resolved here (nothing
+   * to narrow it by, or a level relative to the character).
    */
   const spellOptions = restriction => {
     const lists = Array.from(restriction.list ?? []);
-    if ( !lists.length ) return null;
     if ( ["available", "availableNoCantrips"].includes(restriction.level) ) return null;
-    const indexes = lists.flatMap(id => dnd5e.registry.spellLists.forType(id)?.indexes ?? []);
+    const bounded = ((restriction.level ?? "") !== "") || Array.from(restriction.school ?? []).length;
+    if ( !lists.length && !bounded ) return null;
+    const indexes = lists.length ? lists.flatMap(id => dnd5e.registry.spellLists.forType(id)?.indexes ?? [])
+      : anySpells(catalog.byType.class.map(c => c.identifier), ruleset);
     const inRuleset = indexes.filter(i => matchesRules({ rules: rulesFor(i) }, ruleset.rules, ruleset.untagged));
     return uniqueByName(spellsMatching(inRuleset, { level: restriction.level, school: restriction.school }))
       .map(i => ({ value: i.uuid, uuid: i.uuid, label: i.name, img: i.img }));
@@ -319,7 +322,7 @@ export async function runPicks({ actor, picks, selections, catalog, blocked = ne
         // At level-up, a species' spells keep the casting ability chosen when the character was made.
         let ability = (levelUp && abilities.includes(advancement.value?.ability)) ? advancement.value.ability : undefined;
         if ( (abilities.length > 1) && !ability ) {
-          const abilityKey = keyFor(":ability");
+          const abilityKey = `${owner}:${itemId}:ability`;
           const abilityOptions = abilities.map(value => ({ value, label: CONFIG.DND5E.abilities[value]?.label ?? value }));
           addSlot({ ...base, title: `${base.title}: ${localize("CHARWIZ.Naming.CastingAbility")}`, key: abilityKey,
             kind: "ability", count: 1, options: abilityOptions });

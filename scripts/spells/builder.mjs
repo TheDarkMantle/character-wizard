@@ -34,6 +34,19 @@ export function classSpells(identifier, ruleset) {
   return uniqueByName([...listed, ...unlisted].filter(fits));
 }
 
+/** The classes with spell lists, whether or not the world has each class as content. */
+const CASTER_CLASSES = ["artificer", "bard", "cleric", "druid", "paladin", "ranger", "sorcerer", "warlock", "wizard"];
+
+/**
+ * Every spell on any class's list, for a choice that names a level or school but no list (Shadow Touched: a level 1
+ * Illusion or Necromancy spell).
+ * @param {Iterable<string>} identifiers  Classes in the world, on top of the standard casters.
+ * @param {{rules: string, untagged: string}} ruleset
+ */
+export function anySpells(identifiers, ruleset) {
+  return uniqueByName([...new Set([...CASTER_CLASSES, ...identifiers])].flatMap(id => classSpells(id, ruleset)));
+}
+
 /**
  * Spells a patron or similar feature adds to the class' list ("The Great Old One lets you choose from an expanded list
  * of spells when you learn a warlock spell"). The system's own lists cover its SRD subclasses; imports only describe the

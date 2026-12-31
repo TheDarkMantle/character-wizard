@@ -48,9 +48,9 @@ advancements. It does not go back and fill choices skipped at earlier levels.
 ## Manage Spells and swapping
 
 1. Manage Spells window for class spells (creation and level-up): built.
-2. Swapping at level-up, next. Assumed 2024 allowances: Bard, Sorcerer, Warlock, Eldritch Knight and Arcane Trickster
-   one spell and one cantrip; Cleric and Druid one cantrip and any prepared spells; Paladin and Ranger one spell;
-   Wizard any prepared spells and one cantrip.
+2. Swapping at level-up, not built. Decided: spells that can be changed on a long rest are not swapped in the wizard
+   (a Wizard, Cleric or Druid only picks what the new level adds; change the rest on the sheet). Still to do: the
+   level-up swaps of Bard, Sorcerer, Warlock, Eldritch Knight and Arcane Trickster (one spell and one cantrip).
 
 ## Later
 

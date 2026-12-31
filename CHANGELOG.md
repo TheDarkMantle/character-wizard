@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.9.0
 
-- **Added: new spells at level-up (2024).** A caster picks the cantrips and prepared spells the new level adds, and a Wizard adds two spells to the spellbook and prepares from it. Only the difference is asked for: the wizard counts the spells the class already has on the sheet, leaving out spells a feature or feat granted. Swapping an old spell, and spells for Eldritch Knight and Arcane Trickster, are not handled yet. Not yet tried in Foundry.
+- **Added: new spells at level-up (2024).** A caster picks the cantrips and prepared spells the new level adds, and a Wizard adds two spells to the spellbook and prepares from it. Only the difference is asked for: the wizard counts the spells the class already has on the sheet, leaving out spells a feature or feat granted. Swapping an old spell, and spells for Eldritch Knight and Arcane Trickster, are not handled yet.
 
 ## 0.8.3
 

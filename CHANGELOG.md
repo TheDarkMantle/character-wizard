@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.9.2
 
-- **Added: Eldritch Knight and Arcane Trickster spells at level-up (2024).** They pick cantrips and prepared spells from the Wizard list, with the counts from their subclass. The imported Arcane Trickster doesn't grant Mage Hand, so the level-up window reminds you to add it. Not yet tried in Foundry.
+- **Added: Eldritch Knight and Arcane Trickster spells at level-up (2024).** They pick cantrips and prepared spells from the Wizard list, with the counts from their subclass. The imported Arcane Trickster doesn't grant Mage Hand, so the level-up window reminds you to add it.
 
 ## 0.9.1
 

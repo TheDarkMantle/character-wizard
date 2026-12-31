@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.9.4
 
 - **Changed: a Wizard's rows in Manage Spells** read "Known" tick, spell name, then a "Prepared" tick on the right.
 

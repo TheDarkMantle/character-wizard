@@ -141,6 +141,15 @@ export function registerSettings() {
 
   Hooks.on("renderSettingsConfig", onRenderSettingsConfig);
 
+  game.settings.register(MODULE_ID, "milestoneLeveling", {
+    name: "CHARWIZ.Settings.MilestoneLeveling.Name",
+    hint: "CHARWIZ.Settings.MilestoneLeveling.Hint",
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: false
+  });
+
   game.settings.register(MODULE_ID, "allowPlayers", {
     name: "CHARWIZ.Settings.AllowPlayers.Name",
     hint: "CHARWIZ.Settings.AllowPlayers.Hint",

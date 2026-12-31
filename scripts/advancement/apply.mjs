@@ -86,6 +86,31 @@ export class HeadlessAdvancer {
     return item;
   }
 
+  /**
+   * Raise a class the actor already has by one level, in the order of AdvancementManager#createLevelChangeSteps
+   * (species, class, subclass, other items) so lowering the level on the sheet undoes it. One class only for now.
+   * @param {string} classId  The class item on the actor.
+   */
+  async raiseLevel(classId) {
+    const item = this.clone.items.get(classId);
+    const classLevel = item.system.levels + 1;
+    const characterLevel = (this.clone.system.details.level ?? 0) + 1;
+    // The system sets the new level before running its advancements.
+    item.updateSource({ "system.levels": classLevel });
+    this.clone.reset();
+
+    const species = this.clone.items.filter(i => i.type === "race");
+    const others = this.clone.items.filter(i => !["class", "subclass", "race"].includes(i.type) && i.hasAdvancement);
+    for ( const other of species ) await this.#runLevel(other, characterLevel);
+    await this.#runLevel(item, classLevel);
+    if ( item.subclass ) await this.#runLevel(item.subclass, classLevel);
+    for ( const other of others ) {
+      const linked = ["class", "subclass"].includes(other.system.advancementRootItem?.type)
+        && other.system.advancementClassLinked;
+      await this.#runLevel(other, linked ? classLevel : characterLevel);
+    }
+  }
+
   /** Run all advancements of an item at one level, then any items they granted. */
   async #runLevel(item, level) {
     const before = new Set(this.clone.items.keys());

@@ -68,7 +68,7 @@ Items an import leaves out of a class or background's starting equipment (for ex
 
 ## What it does not do yet
 
-- **Character creation only.** The wizard builds a level 1 character. Level-up, multiclassing and starting above level 1 are not built. Opening it on a character above level 0 shows a notice.
+- **Level-up is just starting.** For a 2024 character with one class, the wizard can take a level that asks for no choices (hit points and automatic features). Subclasses, ability score increases, new spells, multiclassing and 2014 level-up are not built, nor is starting above level 1.
 - **Features from level 2 onward are not part of the build.** A level 1 character gets level 1 features only. Choices that come later, such as a 2024 Ranger's Fighting Style or any subclass chosen at level 3, belong to level-up.
 - **The 2024 SRD is a small subset.** The system's free 2024 content includes only four backgrounds (Acolyte, Criminal, Sage, Soldier). Anything beyond that needs content you have imported or bought.
 

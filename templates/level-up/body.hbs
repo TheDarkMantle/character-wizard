@@ -1,0 +1,39 @@
+<div class="charwiz-levelup-body">
+  <h2>{{name}}</h2>
+  <p>{{localize "CHARWIZ.LevelUp.Heading" class=className from=from to=to}}</p>
+
+  {{#if die}}
+  <section>
+    <h3>{{localize "CHARWIZ.LevelUp.HitPoints"}}</h3>
+    {{#if rolled}}
+    <p>{{localize "CHARWIZ.LevelUp.Rolled" value=rolled die=die}}</p>
+    {{else}}
+    <p>{{localize "CHARWIZ.LevelUp.Average" value=average}}</p>
+    <button type="button" data-action="roll"><i class="fa-solid fa-dice" inert></i> {{localize "CHARWIZ.LevelUp.Roll" die=die}}</button>
+    {{/if}}
+    <p>{{localize "CHARWIZ.LevelUp.Maximum" before=hpBefore after=hpAfter}}</p>
+  </section>
+  {{/if}}
+
+  <section>
+    <h3>{{localize "CHARWIZ.LevelUp.Gained"}}</h3>
+    <ul class="charwiz-levelup-gained">
+      {{#each gained}}
+      <li><img src="{{img}}" alt="">{{name}}</li>
+      {{else}}
+      <li>{{localize "CHARWIZ.LevelUp.NoFeatures"}}</li>
+      {{/each}}
+    </ul>
+  </section>
+
+  {{#if blocked}}
+  <section class="charwiz-levelup-blocked" role="alert">
+    <p>{{localize "CHARWIZ.LevelUp.Choices"}}</p>
+    <ul>{{#each missing}}<li>{{this}}</li>{{/each}}</ul>
+  </section>
+  {{else}}{{#if spellcaster}}
+  <p class="hint">{{localize "CHARWIZ.LevelUp.Spells"}}</p>
+  {{/if}}{{/if}}
+
+  <button type="button" data-action="confirm" {{disabled blocked}}>{{localize "CHARWIZ.LevelUp.Confirm"}}</button>
+</div>

@@ -73,8 +73,14 @@
       "Scope": "This builds your class, species and background features, your choices, your ability scores, your starting equipment and, for a spellcaster, your cantrips and spells."
     },
     "Notify": {
-      "LevelUpLater": "Levelling up from the wizard is coming in a later version.",
-      "ChoicesFailed": "Character Wizard couldn't work out the choices for these picks. See the console for details."
+      "ChoicesFailed": "Character Wizard couldn't work out the choices for these picks. See the console for details.",
+      "NotEnoughXP": "Not enough experience points for the next level yet.",
+      "UnlockFirst": "Unlock the sheet to level up.",
+      "LevelUpBlocked": {
+        "noClass": "This character has no class to level up.",
+        "multiclass": "Levelling up a multiclass character isn't supported yet.",
+        "rules": "Levelling up 2014 classes isn't supported yet."
+      }
     },
     "Settings": {
       "Save": "Save",
@@ -140,6 +146,10 @@
       "RerollOnes": {
         "Name": "4d6: reroll 1s",
         "Hint": "For old-school tables. When a player rolls 4d6 and drops the lowest, any die that shows a 1 is rolled again. Off by default."
+      },
+      "MilestoneLeveling": {
+        "Name": "Milestone leveling",
+        "Hint": "Turn on if characters level up when the GM says so, not by XP. The level-up hat then shows only on an unlocked sheet."
       }
     },
     "Spells": {
@@ -296,6 +306,23 @@
       "NoteMissing": "{name} couldn't be found in your compendiums, so it won't be added.",
       "NoteEmpty": "{name} lists no contents, so only the empty pack will be added. Add its items on the sheet.",
       "NoteUnmatched": "{name}: couldn't find {items}, so they won't be added."
+    },
+    "LevelUp": {
+      "Title": "Level Up",
+      "Heading": "{class}: level {from} to {to}",
+      "HitPoints": "Hit points",
+      "Average": "You get the average, {value}, plus your Constitution modifier. Or roll instead; once rolled, you keep the roll.",
+      "Roll": "Roll 1d{die}",
+      "Rolled": "You rolled {value} on a d{die}. Your Constitution modifier is added.",
+      "RollFlavor": "Hit points: {class} level {level}",
+      "Maximum": "Maximum hit points: {before} → {after}",
+      "Gained": "You get",
+      "NoFeatures": "No new features at this level.",
+      "Choices": "This level asks you to choose something, which the wizard can't do yet. Use the level dropdown on the sheet's Features tab for this one.",
+      "Spells": "Add any new spells yourself for now.",
+      "Confirm": "Level Up",
+      "Done": "{name} is now level {level}.",
+      "Failed": "Character Wizard couldn't level up this character. See the console for details."
     }
   }
 }

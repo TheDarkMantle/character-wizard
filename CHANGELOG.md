@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Added: level-up, first step (2024 rules, one class).** When a character has the XP for the next level, the wizard hat shows on the sheet, locked or not. It takes hit points (the average, or a roll that goes to chat and is kept) and grants what the level gives by itself. A level that asks for a choice (subclass, ability score increase, feature picks) can't be taken in the wizard yet, and new spells aren't picked yet. New setting **Milestone leveling**: the hat ignores XP and shows only on an unlocked sheet.
+
 ## 0.7.32
 
 - **Fixed: a new Dwarf's prototype token now gets its darkvision.** 0.7.31 copied the character's senses to the prototype token, but while the wizard builds the character dnd5e hasn't yet recorded the species as the actor's own, so the species' darkvision wasn't among the senses it read. The wizard now adds the species' own sense ranges first.

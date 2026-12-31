@@ -1,6 +1,6 @@
 # Level-up plan (2024 rules)
 
-Status: planned 2026-12-31, not built.
+Status: planned 2026-12-31. Step 1 built, not yet tried in Foundry.
 
 ## Scope of the first version
 
@@ -11,12 +11,10 @@ Status: planned 2026-12-31, not built.
 
 ## When the hat button shows
 
-- Level 0, unlocked sheet: creation, as today.
-- Level 1 to 19 with enough XP for the next level: level-up.
-  "Enough" is the system's own test: XP is at or above the next level's threshold (the full, red bar).
-- World leveling mode "no XP" (milestone): there is no XP to check, so the button shows on an unlocked sheet.
-
-Open: show the level-up button on a locked sheet too? Recommended yes, so a player sees it when the bar fills.
+- Level 0, unlocked sheet: creation.
+- Level 1 to 19 with XP at or above the next level's threshold: level-up, **locked or unlocked**.
+- **Milestone leveling** (module setting, or a world that tracks no XP): XP is ignored and the button shows only on an
+  unlocked sheet, so nobody clicks it by accident.
 
 ## Steps
 

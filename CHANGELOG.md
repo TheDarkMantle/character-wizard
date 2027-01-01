@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.10.0
 
-- **Added: level-up for 2014 classes.** Hit points, features, subclass, ability score increase (or a feat, if the world allows feats) and new spells. Bards, Sorcerers, Warlocks, Rangers, Eldritch Knights and Arcane Tricksters may swap one known spell; no cantrip swaps. Cleric, Druid, Paladin and Wizard only add. Eldritch Knights and Arcane Tricksters see the whole Wizard list with a reminder about their two schools. A class from the other rules version than the world's can't be levelled. Not yet tried in Foundry.
+- **Added: level-up for 2014 classes.** Hit points, features, subclass, ability score increase (or a feat, if the world allows feats) and new spells. Bards, Sorcerers, Warlocks, Rangers, Eldritch Knights and Arcane Tricksters may swap one known spell; no cantrip swaps. Cleric, Druid, Paladin and Wizard only add. Eldritch Knights and Arcane Tricksters see the whole Wizard list with a reminder about their two schools. A class from the other rules version than the world's can't be levelled.
 - **Fixed: a class feature that picks a spell of a particular level (Mystic Arcanum) is offered at level-up** instead of being skipped.
 
 ## 0.9.5

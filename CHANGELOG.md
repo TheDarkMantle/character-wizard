@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.10.2
 
-- **Fixed: a 2014 Ranger or Paladin was asked for two cantrips whatever Fighting Style it chose.** The import puts the pick on the Fighting Style feature itself. It is now skipped, and choosing Druidic Warrior or Blessed Warrior asks for the cantrips. Not yet tried in Foundry.
+- **Fixed: a 2014 Ranger or Paladin was asked for two cantrips whatever Fighting Style it chose.** The import puts the pick on the Fighting Style feature itself. It is now skipped, and choosing Druidic Warrior or Blessed Warrior asks for the cantrips.
 
 ## 0.10.1
 

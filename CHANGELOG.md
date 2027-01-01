@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.10.1
 
-- **Added: feats that teach class options now ask for them.** The imported Eldritch Adept, Fighting Initiate, Martial Adept and Metamagic Adept have no choice in their data. When a feat's text says you learn some invocations, fighting styles, maneuvers or Metamagic options, the wizard adds the pick and lists whatever your compendiums and items hold of that kind. A non-Warlock only gets invocations with no prerequisite. In your 2014 world, Metamagic Adept finds nothing, because the imported Metamagic options are all tagged 2024. Not yet tried in Foundry.
+- **Added: feats that teach class options now ask for them.** The imported Eldritch Adept, Fighting Initiate, Martial Adept and Metamagic Adept have no choice in their data. When a feat's text says you learn some invocations, fighting styles, maneuvers or Metamagic options, the wizard adds the pick and lists whatever your compendiums and items hold of that kind. A non-Warlock only gets invocations with no prerequisite. In your 2014 world, Metamagic Adept finds nothing, because the imported Metamagic options are all tagged 2024.
 
 ## 0.10.0
 

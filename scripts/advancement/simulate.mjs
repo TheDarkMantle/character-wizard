@@ -1,5 +1,6 @@
 import { languageShortfall } from "../content/language-count.mjs";
 import { HeadlessAdvancer } from "./apply.mjs";
+import { isStrayStyleCantrips } from "../content/style-cantrips.mjs";
 import { describedPick, FEAT_PICK_ADVANCEMENT_ID, optionName, pickOptions } from "../content/described-picks.mjs";
 import {
   featsMatching, fightingStyleRestriction, groupTraitSlots, heldIdentifiers, meetsPrerequisites, spellsMatching, standardPoints, tally, traitGroups, uniqueByName,
@@ -50,6 +51,17 @@ async function qualifying(uuids, character) {
     if ( !prerequisites || meetsPrerequisites({ prerequisites }, character) ) kept.push(uuid);
   }
   return kept.length ? kept : uuids;
+}
+
+/** Does a style this feature offers ask for cantrips itself (Druidic Warrior, Blessed Warrior)? */
+async function optionsAskForCantrips(item) {
+  const uuids = Array.from(item.advancement.byType.ItemChoice ?? [], a => a.configuration)
+    .filter(c => c.type === "feat").flatMap(c => Array.from(c.pool ?? [], p => p.uuid));
+  for ( const uuid of uuids ) {
+    const option = await fromUuid(uuid);
+    if ( Array.from(option?.advancement?.byType.ItemChoice ?? []).some(a => a.configuration.type === "spell") ) return true;
+  }
+  return false;
 }
 
 /**
@@ -172,6 +184,9 @@ export async function runPicks({ actor, picks, selections, catalog, blocked = ne
         const title = ownTitle || item.name;
         let options;
         if ( config.type === "spell" ) {
+          // An import's cantrip pick on the Fighting Style feature itself belongs to one of its options.
+          if ( (String(config.restriction?.level) === "0") && /fighting style/i.test(item.name)
+            && isStrayStyleCantrips({ name: item.name, optionsAskToo: await optionsAskForCantrips(item) }) ) return false;
           // A class' cantrips and spells belong to the spells step, not the class choices. A class that doesn't cast
           // has no spells step to take them, so those are reported.
           // The class itself or one of its features (the Bard's Spellcasting), but not a feat the class let them choose.

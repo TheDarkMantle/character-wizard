@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Fixed: a 2014 Ranger or Paladin was asked for two cantrips whatever Fighting Style it chose.** The import puts the pick on the Fighting Style feature itself. It is now skipped, and choosing Druidic Warrior or Blessed Warrior asks for the cantrips. Not yet tried in Foundry.
+
 ## 0.10.1
 
 - **Added: feats that teach class options now ask for them.** The imported Eldritch Adept, Fighting Initiate, Martial Adept and Metamagic Adept have no choice in their data. When a feat's text says you learn some invocations, fighting styles, maneuvers or Metamagic options, the wizard adds the pick and lists whatever your compendiums and items hold of that kind. A non-Warlock only gets invocations with no prerequisite. In your 2014 world, Metamagic Adept finds nothing, because the imported Metamagic options are all tagged 2024.

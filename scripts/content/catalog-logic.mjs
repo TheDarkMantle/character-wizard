@@ -100,6 +100,7 @@ export function normalizeEntry(raw, pack) {
     featType: raw.type === "feat" ? (system.type?.value ?? "") : undefined,
     featSubtype: raw.type === "feat" ? (system.type?.subtype ?? "") : undefined,
     prerequisites: raw.type === "feat" ? featPrerequisites(system) : undefined,
+    requirement: raw.type === "feat" ? String(system.requirements ?? "") : undefined,
     groupName: raw.type === "race" ? (raw.flags?.ddbimporter?.groupName || undefined) : undefined,
     rules: rulesFor(raw),
     book: system.source?.book ?? "",

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Added: feats that teach class options now ask for them.** The imported Eldritch Adept, Fighting Initiate, Martial Adept and Metamagic Adept have no choice in their data. When a feat's text says you learn some invocations, fighting styles, maneuvers or Metamagic options, the wizard adds the pick and lists whatever your compendiums and items hold of that kind. A non-Warlock only gets invocations with no prerequisite. In your 2014 world, Metamagic Adept finds nothing, because the imported Metamagic options are all tagged 2024. Not yet tried in Foundry.
+
 ## 0.10.0
 
 - **Added: level-up for 2014 classes.** Hit points, features, subclass, ability score increase (or a feat, if the world allows feats) and new spells. Bards, Sorcerers, Warlocks, Rangers, Eldritch Knights and Arcane Tricksters may swap one known spell; no cantrip swaps. Cleric, Druid, Paladin and Wizard only add. Eldritch Knights and Arcane Tricksters see the whole Wizard list with a reminder about their two schools. A class from the other rules version than the world's can't be levelled.

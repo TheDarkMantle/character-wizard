@@ -1,5 +1,6 @@
 import { languageShortfall } from "../content/language-count.mjs";
 import { HeadlessAdvancer } from "./apply.mjs";
+import { describedPick, FEAT_PICK_ADVANCEMENT_ID, optionName, pickOptions } from "../content/described-picks.mjs";
 import {
   featsMatching, fightingStyleRestriction, groupTraitSlots, heldIdentifiers, meetsPrerequisites, spellsMatching, standardPoints, tally, traitGroups, uniqueByName,
   withoutBlocked
@@ -207,6 +208,27 @@ export async function runPicks({ actor, picks, selections, catalog, blocked = ne
         } else {
           // The pool is the class' own list (the Warlock's invocations are all in it) or, when empty, a search by
           // restriction. Either way, feats the character doesn't qualify for yet are left out.
+          // Options a feat's text says you learn: whatever the world has of that kind that the character may take.
+          if ( advancement.id === FEAT_PICK_ADVANCEMENT_ID ) {
+            const pick = describedPick(item.system.description?.value);
+            const now = characterNow();
+            const owned = new Set(engine.clone.items.filter(i => (i.type === "feat") && (i.id !== item.id))
+              .map(i => optionName(i.name).toLowerCase()));
+            const klass = engine.clone.items.find(i => (i.type === "class") && (i.system.identifier === pick.className));
+            let allowed = pickOptions(catalog.byType.feat, { ...pick, hasClass: !!klass,
+              level: klass?.system.levels ?? now.level, held: now.held, owned, classNames: catalog.byType.class.map(c => c.name) });
+            // Without the class, no prerequisite of any kind: Agonizing Blast's cantrip is only in its text.
+            if ( !klass && (pick.subtype === "eldritchInvocation") ) {
+              const texts = await Promise.all(allowed.map(async f => (await fromUuid(f.uuid))?.system.description?.value ?? ""));
+              allowed = allowed.filter((f, i) => !/prerequisite\s*:/i.test(texts[i].replace(/<[^>]+>/g, " ")));
+            }
+            options = allowed.map(f => optionFor(f.uuid, title));
+            const key = keyFor("");
+            options = options.map(o => ({ ...o, label: optionName(o.label) }));
+            addSlot({ ...base, key, kind: "item", count, options });
+            const chosen = (selections[key] ?? []).filter(v => options.some(o => o.value === v));
+            return chosen.length >= count ? { selected: chosen.slice(0, count) } : false;
+          }
           let uuids = pool;
           let character = null;
           try { character = characterNow(); } catch(err) { console.warn("character-wizard | Could not read the character for prerequisites", err); }

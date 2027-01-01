@@ -1,6 +1,7 @@
 import { fillEmptyFeatGrants } from "../content/background-feat.mjs";
 import { expertiseAdvancement } from "../content/described-expertise.mjs";
 import { languageGrantAdvancement } from "../content/described-languages.mjs";
+import { featPickAdvancement } from "../content/described-picks.mjs";
 import { languageGroups } from "../content/languages.mjs";
 
 /**
@@ -143,7 +144,8 @@ export class HeadlessAdvancer {
 
   /**
    * A granted feature whose text gives something its data doesn't gets the missing choice, so the character really has it:
-   * Expertise (the imported Tasha's Deft Explorer) and a named language (the Cult of the Dragon Initiate's Draconic).
+   * Expertise (the imported Tasha's Deft Explorer), a named language (the Cult of the Dragon Initiate's Draconic) and
+   * class options a feat says you learn (Eldritch Adept's invocation).
    */
   #addDescribedAdvancements(item) {
     const description = item.system.description?.value;
@@ -154,7 +156,9 @@ export class HeadlessAdvancer {
     const languages = languageGroups(CONFIG.DND5E.languages, key => game.i18n.localize(key), "").flatMap(g => g.languages);
     const additions = [
       expertiseAdvancement({ type: item.type, description, traits, name: game.i18n.localize("CHARWIZ.Naming.Expertise") }),
-      languageGrantAdvancement({ type: item.type, description, traits, languages })
+      languageGrantAdvancement({ type: item.type, description, traits, languages }),
+      featPickAdvancement({ type: item.type, featType: item.system.type?.value, description,
+        hasChoice: !!item.advancement.byType.ItemChoice?.length })
     ].filter(Boolean);
     if ( !additions.length ) return;
     item.updateSource(Object.fromEntries(additions.map(a => [`system.advancement.${a._id}`, a])));

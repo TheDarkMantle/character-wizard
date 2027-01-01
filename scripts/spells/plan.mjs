@@ -79,18 +79,29 @@ export function spellListFor(classIdentifier, subclassIdentifier) {
   return SUBCLASS_SPELL_LISTS[subclassIdentifier] ?? classIdentifier;
 }
 
-/** Who may replace a spell on gaining a level (2024). Spells changed on a long rest are left to the sheet. */
+/** Who may replace a spell on gaining a level. Spells changed on a long rest are left to the sheet. */
 const SWAPPERS = new Set(["bard", "sorcerer", "warlock", "eldritch-knight", "arcane-trickster"]);
 
 /**
  * How many of the spells already known a level-up may replace.
  * @param {string} classIdentifier
  * @param {string} [subclassIdentifier]
+ * @param {string} [rules="2024"]  In 2014 the Ranger also swaps a spell, and nobody swaps a cantrip.
  * @returns {{ cantrips: number, spells: number }}
  */
-export function swapAllowance(classIdentifier, subclassIdentifier) {
-  const n = (SWAPPERS.has(classIdentifier) || SWAPPERS.has(subclassIdentifier)) ? 1 : 0;
-  return { cantrips: n, spells: n };
+export function swapAllowance(classIdentifier, subclassIdentifier, rules = "2024") {
+  const swaps = SWAPPERS.has(classIdentifier) || SWAPPERS.has(subclassIdentifier)
+    || ((rules === "2014") && (classIdentifier === "ranger"));
+  return { cantrips: (swaps && (rules !== "2014")) ? 1 : 0, spells: swaps ? 1 : 0 };
+}
+
+/**
+ * Cantrips an Eldritch Knight or Arcane Trickster knows (the Trickster's Mage Hand aside), for an import whose subclass
+ * has no figure for it.
+ */
+export function thirdCasterCantrips(subclassIdentifier, level) {
+  if ( !SUBCLASS_SPELL_LISTS[subclassIdentifier] || (level < 3) ) return 0;
+  return (level >= 10) ? 3 : 2;
 }
 
 /** The highest spell level with slots, from a map of slot maximums by level ({ 1: 2, 2: 0 }) and the pact slot level. */

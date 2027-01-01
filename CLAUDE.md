@@ -10,7 +10,7 @@ subclasses, species, backgrounds and feats from every Item compendium in the wor
   priority (Game Settings → Character Wizard → Configure content).
 - Creation is released. Level-up is being built in steps (`docs/LEVEL-UP.md`).
 - Opening: Actors sidebar button (keep it), character sheet header menu entry, and a small wizard hat button in the sheet header beside the lock toggle (shown when a level 0 sheet is unlocked).
-  Level 0 opens creation for that actor. Level-up (`docs/LEVEL-UP.md`, 2024 only, no multiclassing yet): the hat shows
+  Level 0 opens creation for that actor. Level-up (`docs/LEVEL-UP.md`, 2014 and 2024, no multiclassing yet): the hat shows
   when XP >= the next level, locked or not; with milestone leveling (module setting, or dnd5e "no XP") only on an
   unlocked sheet.
 - Spell picks from the **class** (cantrips known, spells) belong to the **spells step**, not the class choices step. Spell

@@ -30,15 +30,16 @@ describe("hatAction", () => {
 });
 
 describe("levelUpBlocker", () => {
-  it("allows a single 2024 class", () => {
-    expect(levelUpBlocker([{ rules: "2024" }], "2014")).toBeNull();
-    expect(levelUpBlocker([{}], "2024")).toBeNull();
+  it("allows a single class of the world's rules, 2014 or 2024", () => {
+    expect(levelUpBlocker([{ rules: "2024" }], "2024")).toBeNull();
+    expect(levelUpBlocker([{ rules: "2014" }], "2014")).toBeNull();
+    expect(levelUpBlocker([{}], "2014")).toBeNull();
   });
 
-  it("refuses what isn't built yet", () => {
+  it("refuses what isn't built", () => {
     expect(levelUpBlocker([], "2024")).toBe("noClass");
     expect(levelUpBlocker([{ rules: "2024" }, { rules: "2024" }], "2024")).toBe("multiclass");
     expect(levelUpBlocker([{ rules: "2014" }], "2024")).toBe("rules");
-    expect(levelUpBlocker([{}], "2014")).toBe("rules");
+    expect(levelUpBlocker([{ rules: "2024" }], "2014")).toBe("rules");
   });
 });

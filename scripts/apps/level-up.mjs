@@ -1,6 +1,7 @@
 import { MODULE_ID, TEMPLATE_PATH } from "../constants.mjs";
 import { runPicks } from "../advancement/simulate.mjs";
 import { adjustPoints, picksRemaining, pruneSelections, toggleSelection } from "../advancement/slots.mjs";
+import { worldRules } from "../content/catalog.mjs";
 import { blockedLanguageKeys } from "../content/languages.mjs";
 import { isCaster, spellItems } from "../spells/builder.mjs";
 import { SUBCLASS_SPELL_LISTS } from "../spells/plan.mjs";
@@ -82,7 +83,7 @@ export default class LevelUp extends HandlebarsApplicationMixin(ApplicationV2) {
     return runPicks({
       actor: this.actor, picks: {}, selections: this.selections, catalog: this.catalogData,
       blocked: blockedLanguageKeys(getSetting("blockedLanguages")),
-      ruleset: { rules: "2024", untagged: getSetting("untaggedContent") },
+      ruleset: { rules: worldRules(), untagged: getSetting("untaggedContent") },
       levelUp: { classId: this.classId, hitPoints: this.#rolled ?? "avg" }
     });
   }
@@ -110,16 +111,23 @@ export default class LevelUp extends HandlebarsApplicationMixin(ApplicationV2) {
     }
   }
 
-  /** Spells the player has to add by hand, for a subclass that gives a class its casting. */
+  /** What the player has to watch or add by hand when picking spells. */
   #spellNotes(clone) {
     const cls = clone.items.get(this.classId);
     const subclass = cls.subclass;
-    if ( !subclass || !isCaster(cls) || (cls.system.spellcasting?.progression !== "none") ) return [];
+    const old = worldRules() === "2014";
+    // A 2014 Bard's Magical Secrets may come from any class, and the list offered here is the Bard's.
+    const secrets = old && (cls.system.identifier === "bard") && [10, 14, 18].includes(cls.system.levels);
+    const notes = secrets ? ["CHARWIZ.LevelUp.MagicalSecrets"] : [];
+    if ( !subclass || !isCaster(cls) || (cls.system.spellcasting?.progression !== "none") ) return notes;
     const id = subclass.system.identifier || subclass.identifier;
     if ( !SUBCLASS_SPELL_LISTS[id] ) return ["CHARWIZ.LevelUp.Spells"];
+    // 2014 limits most of these two subclasses' spells to two schools; the whole list is offered.
+    if ( old ) notes.push(`CHARWIZ.LevelUp.Schools.${id}`);
     // The Arcane Trickster also gets Mage Hand, which the imported data doesn't grant.
     const hasMageHand = clone.items.some(i => (i.type === "spell") && (i.name.toLowerCase() === "mage hand"));
-    return ((id === "arcane-trickster") && !hasMageHand) ? ["CHARWIZ.LevelUp.MageHand"] : [];
+    if ( (id === "arcane-trickster") && !hasMageHand ) notes.push("CHARWIZ.LevelUp.MageHand");
+    return notes;
   }
 
   /** @override */

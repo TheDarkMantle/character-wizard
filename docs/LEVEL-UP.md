@@ -1,10 +1,11 @@
-# Level-up plan (2024 rules)
+# Level-up plan
 
 Status: planned 2026-12-31. Step 1 confirmed in Foundry. Step 2 (choices) built, not yet tried. Feat choice excludes Fighting Style feats. Step 3 (spells) built, not yet tried; swaps are not covered. Eldritch Knight and Arcane Trickster casting added (Wizard list), not yet tried.
 
 ## Scope of the first version
 
-- 2024 rules only. A 2014 class gets a "not supported yet" notice.
+- Started with 2024; 2014 added (known casters and the Ranger swap one spell, no cantrip swaps). The class must be of the
+  world's rules version.
 - One class only. A character with two classes gets a "multiclassing not supported yet" notice.
 - One level per run. With XP for two levels, run it twice.
 - Opens only from the hat button (and the sheet's header menu entry). No automatic pop-up.

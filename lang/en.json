@@ -79,7 +79,7 @@
       "LevelUpBlocked": {
         "noClass": "This character has no class to level up.",
         "multiclass": "Levelling up a multiclass character isn't supported yet.",
-        "rules": "Levelling up 2014 classes isn't supported yet."
+        "rules": "This character's class is from the other rules version than the world's."
       }
     },
     "Settings": {
@@ -346,7 +346,12 @@
       "Unhandled": "The wizard can't pick these yet. Add them to the sheet yourself:",
       "Remaining": "{count} choices left",
       "BookHint": "Add these spells to your spellbook.",
-      "MageHand": "Arcane Tricksters also know Mage Hand. Add it to the sheet yourself."
+      "MageHand": "Arcane Tricksters also know Mage Hand. Add it to the sheet yourself.",
+      "MagicalSecrets": "Magical Secrets can come from any class. Add those spells to the sheet yourself.",
+      "Schools": {
+        "eldritch-knight": "Eldritch Knight spells are mostly abjuration and evocation (any school at levels 3, 8, 14 and 20). The whole Wizard list is shown.",
+        "arcane-trickster": "Arcane Trickster spells are mostly enchantment and illusion (any school at levels 3, 8, 14 and 20). The whole Wizard list is shown."
+      }
     }
   },
   "DND5E": {

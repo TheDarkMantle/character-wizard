@@ -3,7 +3,8 @@ import { matchesRules, rulesFor } from "../content/catalog-logic.mjs";
 import { spellsMatching, uniqueByName } from "../advancement/slots.mjs";
 import {
   expandedSpellNames, greyHeld, heldNames, highestSpellLevel, offerUnlisted, planLevelSpells, planSpells, spellListFor,
-  spellsBetween, spellsNamed, swapAllowance
+  spellsBetween, spellsNamed, swapAllowance,
+  thirdCasterCantrips
 } from "./plan.mjs";
 
 /**
@@ -109,7 +110,8 @@ function readClass(cls, clone) {
     identifier: cls.system.identifier || cls.identifier,
     list: spellListFor(cls.system.identifier || cls.identifier, cls.subclass?.system.identifier || cls.subclass?.identifier),
     level: cls.system.levels || 1,
-    cantrips: scale("cantrips-known"),
+    cantrips: scale("cantrips-known")
+      || thirdCasterCantrips(cls.subclass?.system.identifier || cls.subclass?.identifier, cls.system.levels || 1),
     known: scale("spells-known"),
     prepared,
     maxLevel,
@@ -197,9 +199,11 @@ export function levelSpellSlots({ clone, classId, selections, ruleset }) {
     return source ? (source === `class:${info.identifier}`) : listed.has(i.name.toLowerCase());
   });
   const leveledOwn = own.filter(i => i.system.level > 0);
+  const counted = info.known ? leveledOwn : leveledOwn.filter(i => i.system.prepared === 1);
   const plan = planLevelSpells({
     identifier: info.identifier, cantrips: info.cantrips, prepared: info.known || info.prepared, maxLevel: info.maxLevel,
-    have: { cantrips: own.length - leveledOwn.length, prepared: leveledOwn.filter(i => i.system.prepared === 1).length }
+    // A class that knows its spells has all of them ready, however they were marked on the sheet.
+    have: { cantrips: own.length - leveledOwn.length, prepared: counted.length }
   });
 
   const held = heldNames(spells);
@@ -209,11 +213,12 @@ export function levelSpellSlots({ clone, classId, selections, ruleset }) {
   // What the class already has, shown ticked in the Manage Spells window.
   const current = {
     cantrips: existing(own.filter(i => i.system.level === 0)),
-    spells: existing(leveledOwn.filter(i => i.system.prepared === 1)),
+    spells: existing(counted),
     book: existing(leveledOwn),
     prepared: existing(leveledOwn.filter(i => i.system.prepared === 1))
   };
-  const allowance = swapAllowance(info.identifier, cls.subclass?.system.identifier || cls.subclass?.identifier);
+  const allowance = swapAllowance(info.identifier, cls.subclass?.system.identifier || cls.subclass?.identifier,
+    ruleset.rules);
   const add = (role, title, hint, count, offered) => {
     // A class that may replace a spell lists the old ones among the choices, ticked, and asks for the whole total.
     const swaps = (allowance[role] && current[role]?.length) ? allowance[role] : 0;

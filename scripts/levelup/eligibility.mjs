@@ -23,12 +23,13 @@ export function hatAction({ level, xp = 0, nextXp = Infinity, milestone, unlocke
 /**
  * Why a character can't be levelled by the wizard yet.
  * @param {{ rules?: string }[]} classes  The character's classes, with the rules version of each.
- * @param {string} worldRules             "2014" or "2024", for a class that isn't marked.
+ * @param {string} worldRules             "2014" or "2024". A class from the other edition can't be levelled here, since
+ *   the choices offered come from the world's rules.
  * @returns {"noClass"|"multiclass"|"rules"|null}
  */
 export function levelUpBlocker(classes, worldRules) {
   if ( !classes.length ) return "noClass";
   if ( classes.length > 1 ) return "multiclass";
-  if ( (classes[0].rules || worldRules) !== "2024" ) return "rules";
+  if ( (classes[0].rules || worldRules) !== worldRules ) return "rules";
   return null;
 }

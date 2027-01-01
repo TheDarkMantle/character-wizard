@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  expandedSpellNames, grantedSpellList, greyHeld, heldNames, highestSpellLevel, offerUnlisted, planSpells, spellKey, spellsBetween, spellsNamed, planLevelSpells, spellListFor, swapAllowance } from "../scripts/spells/plan.mjs";
+  expandedSpellNames, grantedSpellList, greyHeld, heldNames, highestSpellLevel, offerUnlisted, planSpells, spellKey, spellsBetween, spellsNamed, planLevelSpells, spellListFor, swapAllowance, thirdCasterCantrips } from "../scripts/spells/plan.mjs";
 
 describe("planSpells", () => {
   it("gives a known caster its known spells", () => {
@@ -170,5 +170,21 @@ describe("swapAllowance", () => {
 
   it("leaves long-rest casters to the sheet", () => {
     for ( const id of ["cleric", "druid", "wizard", "paladin", "ranger"] ) expect(swapAllowance(id)).toEqual({ cantrips: 0, spells: 0 });
+  });
+});
+
+describe("2014 rules", () => {
+  it("lets known casters swap a spell but not a cantrip, the Ranger included", () => {
+    for ( const id of ["bard", "sorcerer", "warlock", "ranger"] ) {
+      expect(swapAllowance(id, undefined, "2014")).toEqual({ cantrips: 0, spells: 1 });
+    }
+    expect(swapAllowance("cleric", "life-domain", "2014")).toEqual({ cantrips: 0, spells: 0 });
+  });
+
+  it("gives a third caster its cantrips when the import has no figure", () => {
+    expect(thirdCasterCantrips("eldritch-knight", 3)).toBe(2);
+    expect(thirdCasterCantrips("eldritch-knight", 10)).toBe(3);
+    expect(thirdCasterCantrips("eldritch-knight", 2)).toBe(0);
+    expect(thirdCasterCantrips("champion", 5)).toBe(0);
   });
 });

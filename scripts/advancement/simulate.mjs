@@ -176,7 +176,10 @@ export async function runPicks({ actor, picks, selections, catalog, blocked = ne
           // The class itself or one of its features (the Bard's Spellcasting), but not a feat the class let them choose.
           const fromClass = levelUp && (["class", "subclass"].includes(item.type)
             || ((item.system.type?.value === "class") && !item.system.type?.subtype));
-          if ( (owner === "class") || fromClass ) {
+          // At level-up the spells step covers cantrips and ordinary new spells. A pick of one particular spell level
+          // (Mystic Arcanum) is a choice of its own.
+          const covered = !levelUp || !(Number(config.restriction?.level) >= 1);
+          if ( ((owner === "class") || fromClass) && covered ) {
             // The advancement can sit on a feature the class grants (the Bard's Spellcasting), so ask about the class itself.
             const klass = engine.clone.items.find(i => i.type === "class");
             if ( !(klass && isCaster(klass)) ) deferred.add(`${item.name}: ${ownTitle || advancement.name}`);

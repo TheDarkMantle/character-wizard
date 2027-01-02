@@ -1,6 +1,7 @@
 import { getSetting } from "../settings.mjs";
 import { matchesRules, rulesFor } from "../content/catalog-logic.mjs";
 import { spellsMatching, uniqueByName } from "../advancement/slots.mjs";
+import { tableCantrips } from "./table-source.mjs";
 import {
   expandedSpellNames, greyHeld, heldNames, describedCantrips, highestSlotLevel, offerUnlisted, planLevelSpells, planSpells, spellListFor,
   spellsBetween, spellsNamed, swapAllowance,
@@ -94,7 +95,7 @@ const toOption = spell => ({
 });
 
 /** What a class needs, read from its data on the clone. */
-function readClass(cls, clone) {
+function readClass(cls, clone, fromTable = 0) {
   // The class's own casting, or its subclass's (Eldritch Knight, Arcane Trickster).
   const casting = cls.spellcasting ?? cls.system.spellcasting;
   const scale = id => Number(cls.scaleValues?.[id]?.value ?? cls.subclass?.scaleValues?.[id]?.value ?? 0) || 0;
@@ -111,7 +112,8 @@ function readClass(cls, clone) {
     level: cls.system.levels || 1,
     cantrips: scale("cantrips-known")
       || thirdCasterCantrips(cls.subclass?.system.identifier || cls.subclass?.identifier, cls.system.levels || 1)
-      // Last, what the class's own feature says, for an import with no figure at all.
+      // For a class with no figure in its data: its table in the installed content, then what its feature says.
+      || fromTable
       || Math.max(0, ...clone.items.filter(i => (i.type === "feat") && (i.system.type?.value === "class"))
         .map(i => describedCantrips(i.system.description?.value, cls.system.identifier || cls.identifier))),
     known: scale("spells-known"),
@@ -136,13 +138,13 @@ export function isCaster(cls) {
  * @param {{rules: string, untagged: string}} input.ruleset
  * @returns {import("../advancement/slots.mjs").ChoiceSlot[]}
  */
-export function spellSlots({ clone, selections, ruleset }) {
+export async function spellSlots({ clone, selections, ruleset }) {
   const out = [];
   // What the character already has (a species' cantrip, a feat's spell) can't be taken a second time.
   const held = heldNames(clone.items.filter(i => i.type === "spell"));
   const localize = key => game.i18n.localize(key);
   for ( const cls of clone.items.filter(i => (i.type === "class") && isCaster(i)) ) {
-    const info = readClass(cls, clone);
+    const info = readClass(cls, clone, await tableCantrips(cls));
     const plan = planSpells(info);
     if ( plan.mode === "none" && !plan.cantrips ) continue;
     // A patron's expanded list adds to the class' own.
@@ -186,10 +188,10 @@ export function spellSlots({ clone, selections, ruleset }) {
  * @param {{rules: string, untagged: string}} input.ruleset
  * @returns {import("../advancement/slots.mjs").ChoiceSlot[]}
  */
-export function levelSpellSlots({ clone, classId, selections, ruleset }) {
+export async function levelSpellSlots({ clone, classId, selections, ruleset }) {
   const cls = clone.items.get(classId);
   if ( !cls || !isCaster(cls) ) return [];
-  const info = readClass(cls, clone);
+  const info = readClass(cls, clone, await tableCantrips(cls));
   const pool = uniqueByName([...classSpells(info.list, ruleset), ...expandedSpells(clone, ruleset)]);
   const listed = heldNames(pool);
   const spells = clone.items.filter(i => i.type === "spell");

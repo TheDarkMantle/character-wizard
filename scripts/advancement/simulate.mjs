@@ -481,8 +481,8 @@ export async function runPicks({ actor, picks, selections, catalog, blocked = ne
     await engine.addItem(document, { levels: 1, featUuid });
   }
   // The spells step: what the class picks, worked out from the finished clone (slots, ability scores, what's held).
-  const spellChoices = levelUp ? levelSpellSlots({ clone: engine.clone, classId: levelUp.classId, selections, ruleset })
-    : spellSlots({ clone: engine.clone, selections, ruleset });
+  const spellChoices = await (levelUp ? levelSpellSlots({ clone: engine.clone, classId: levelUp.classId, selections, ruleset })
+    : spellSlots({ clone: engine.clone, selections, ruleset }));
   for ( const slot of spellChoices ) addSlot(slot);
   // Anything the engine had to skip for lack of input would otherwise vanish without a trace.
   for ( const u of engine.unresolved ) deferred.add(`${u.item}: ${u.title}`);

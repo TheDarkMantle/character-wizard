@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.10.5
 - A class with no starting equipment data (an imported Artificer) now gets its choices from the list in its description.
   Lines that can't be matched to items stay a reminder.
 

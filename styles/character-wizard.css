@@ -215,6 +215,8 @@
   .charwiz .hide-in-embed { display: none !important; }
   /* Anything like an icon that slips through stays icon-sized. */
   .charwiz .charwiz-description svg, .charwiz .charwiz-description .fa-lock { max-width: 2rem; max-height: 2rem; font-size: 1.25rem; }
+  /* Rules links inside an imported stat block have dark text on a dark background. */
+  .charwiz-description .ddb .stat-block-background .reference-link a.content-link { background-color: white; }
 
   /* A spell's casting time, range, components and duration, above its text. */
   .charwiz .charwiz-spell-info { display: grid; grid-template-columns: max-content 1fr; gap: 0.15rem 0.75rem; margin: 0 0 0.5rem; }

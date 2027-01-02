@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  expandedSpellNames, grantedSpellList, greyHeld, heldNames, highestSpellLevel, offerUnlisted, planSpells, spellKey, spellsBetween, spellsNamed, planLevelSpells, spellListFor, swapAllowance, thirdCasterCantrips } from "../scripts/spells/plan.mjs";
+  expandedSpellNames, grantedSpellList, greyHeld, heldNames, highestSpellLevel, offerUnlisted, planSpells, spellKey, spellsBetween, spellsNamed, planLevelSpells, spellListFor, swapAllowance, coveredBySpellsStep, describedCantrips, highestSlotLevel, thirdCasterCantrips } from "../scripts/spells/plan.mjs";
 
 describe("planSpells", () => {
   it("gives a known caster its known spells", () => {
@@ -186,5 +186,32 @@ describe("2014 rules", () => {
     expect(thirdCasterCantrips("eldritch-knight", 10)).toBe(3);
     expect(thirdCasterCantrips("eldritch-knight", 2)).toBe(0);
     expect(thirdCasterCantrips("champion", 5)).toBe(0);
+  });
+});
+
+describe("single-level casters", () => {
+  it("reads the slot level of a casting the system calls by its own name", () => {
+    expect(highestSlotLevel({ spell1: { max: 0 }, apothecary: { max: 2, level: 2 } })).toBe(2);
+    expect(highestSlotLevel({ spell1: { max: 4 }, spell2: { max: 2 }, pact: { max: 0, level: 5 } })).toBe(2);
+    expect(highestSlotLevel({})).toBe(0);
+  });
+
+  it("reads the cantrips a class's feature text states", () => {
+    const text = "<p><strong>Cantrips.</strong> You know three cantrips of your choice from the apothecary spell list.</p>";
+    expect(describedCantrips(text, "apothecary")).toBe(3);
+    expect(describedCantrips(text, "wizard")).toBe(0);
+    expect(describedCantrips("You know some spells.", "apothecary")).toBe(0);
+  });
+});
+
+describe("coveredBySpellsStep", () => {
+  it("leaves the class's own list to the spells step", () => {
+    expect(coveredBySpellsStep(new Set(["class:wizard"]), "wizard")).toBe(true);
+    expect(coveredBySpellsStep([], "cleric")).toBe(true);
+  });
+
+  it("asks for a pick from another class's list", () => {
+    expect(coveredBySpellsStep(new Set(["class:wizard"]), "apothecary")).toBe(false);
+    expect(coveredBySpellsStep(["class:druid"], "cleric")).toBe(false);
   });
 });

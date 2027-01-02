@@ -2,7 +2,7 @@ import { getSetting } from "../settings.mjs";
 import { matchesRules, rulesFor } from "../content/catalog-logic.mjs";
 import { spellsMatching, uniqueByName } from "../advancement/slots.mjs";
 import {
-  expandedSpellNames, greyHeld, heldNames, highestSpellLevel, offerUnlisted, planLevelSpells, planSpells, spellListFor,
+  expandedSpellNames, greyHeld, heldNames, describedCantrips, highestSlotLevel, offerUnlisted, planLevelSpells, planSpells, spellListFor,
   spellsBetween, spellsNamed, swapAllowance,
   thirdCasterCantrips
 } from "./plan.mjs";
@@ -98,11 +98,10 @@ function readClass(cls, clone) {
   // The class's own casting, or its subclass's (Eldritch Knight, Arcane Trickster).
   const casting = cls.spellcasting ?? cls.system.spellcasting;
   const scale = id => Number(cls.scaleValues?.[id]?.value ?? cls.subclass?.scaleValues?.[id]?.value ?? 0) || 0;
-  const slots = Object.fromEntries(Array.from({ length: 9 }, (_, i) => [i + 1, clone.system.spells?.[`spell${i + 1}`]?.max ?? 0]));
-  const pact = clone.system.spells?.pact;
-  let maxLevel = highestSpellLevel(slots, (pact?.max > 0) ? (pact.level ?? 0) : 0);
-  // A pact caster's slots are all one level. If the system doesn't report it yet, a 1st-level warlock has 1st-level slots.
-  if ( (casting.type === "pact") && !maxLevel ) maxLevel = 1;
+  let maxLevel = highestSlotLevel(clone.system.spells);
+  // A caster whose slots are all one level (Warlock, Apothecary) has 1st-level ones if the system doesn't report them yet.
+  const kind = CONFIG.DND5E.spellcasting[casting.type];
+  if ( (kind?.type === "single") && !maxLevel ) maxLevel = 1;
   const maxPrepared = Number(casting.preparation?.max) || scale("max-prepared");
   // A prepared caster always has at least one spell prepared, even with a negative ability modifier.
   const prepared = (casting.preparation?.formula || maxPrepared) ? Math.max(1, maxPrepared) : 0;
@@ -111,11 +110,15 @@ function readClass(cls, clone) {
     list: spellListFor(cls.system.identifier || cls.identifier, cls.subclass?.system.identifier || cls.subclass?.identifier),
     level: cls.system.levels || 1,
     cantrips: scale("cantrips-known")
-      || thirdCasterCantrips(cls.subclass?.system.identifier || cls.subclass?.identifier, cls.system.levels || 1),
+      || thirdCasterCantrips(cls.subclass?.system.identifier || cls.subclass?.identifier, cls.system.levels || 1)
+      // Last, what the class's own feature says, for an import with no figure at all.
+      || Math.max(0, ...clone.items.filter(i => (i.type === "feat") && (i.system.type?.value === "class"))
+        .map(i => describedCantrips(i.system.description?.value, cls.system.identifier || cls.identifier))),
     known: scale("spells-known"),
     prepared,
     maxLevel,
-    method: (casting.type === "pact") ? "pact" : "spell"
+    // The spells take the class's own casting method, so they use its slots.
+    method: kind ? casting.type : "spell"
   };
 }
 

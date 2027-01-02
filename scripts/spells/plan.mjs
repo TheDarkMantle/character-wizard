@@ -110,6 +110,49 @@ export function highestSpellLevel(slotMaximums = {}, pactLevel = 0) {
   return Math.max(0, pactLevel, ...levels);
 }
 
+/**
+ * Is a class feature's spell pick one the spells step already makes? Only when it draws on the class's own list. A pick
+ * from another list (the Chemist's Wizard cantrip, the Nature Domain's Druid cantrip) has to be asked as its own choice.
+ * @param {Iterable<string>} lists   The pick's spell lists, such as "class:wizard". None means the class's own.
+ * @param {string} spellList         The list the character's class picks from.
+ */
+export function coveredBySpellsStep(lists, spellList) {
+  const all = Array.from(lists ?? []);
+  return !all.length || all.includes(`class:${spellList}`);
+}
+
+/**
+ * The highest spell level a character has slots for, whatever kind of slot: numbered ones by their number, single-level
+ * ones (Pact Magic, the Apothecary's) by the level they report.
+ * @param {Record<string, {max?: number, level?: number}>} [spells]  `system.spells`.
+ */
+export function highestSlotLevel(spells = {}) {
+  const numbered = {};
+  let single = 0;
+  for ( const [key, slot] of Object.entries(spells) ) {
+    if ( !(Number(slot?.max) > 0) ) continue;
+    const number = key.match(/^spell(\d+)$/)?.[1];
+    if ( number ) numbered[number] = slot.max;
+    else single = Math.max(single, Number(slot.level) || 0);
+  }
+  return highestSpellLevel(numbered, single);
+}
+
+const COUNTS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 };
+
+/**
+ * Cantrips a feature's text says the class knows, for a class whose data has no figure (the Drakkenheim Apothecary:
+ * "You know three cantrips of your choice from the apothecary spell list").
+ * @param {string} html
+ * @param {string} classIdentifier
+ * @returns {number}  0 when the text doesn't say so for this class.
+ */
+export function describedCantrips(html, classIdentifier) {
+  const text = String(html ?? "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+  const match = text.match(/\byou know (one|two|three|four|five|six) cantrips of your choice from the ([a-z]+) spell list\b/i);
+  return (match && (match[2].toLowerCase() === classIdentifier)) ? COUNTS[match[1].toLowerCase()] : 0;
+}
+
 /** Spells of one level range, sorted by level then name. */
 export function spellsBetween(spells, min, max) {
   const level = s => Number(s.system?.level ?? 0);

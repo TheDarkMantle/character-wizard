@@ -9,7 +9,7 @@ import {
 import { isDraconicAncestry, stripTitlePrefix, traitOptionLabel, traitTitleKey } from "./naming.mjs";
 import { featPrerequisites, matchesRules, rulesFor, subclassesFor } from "../content/catalog-logic.mjs";
 import { anySpells, isCaster, levelSpellSlots, spellSlots } from "../spells/builder.mjs";
-import { grantedSpellList } from "../spells/plan.mjs";
+import { coveredBySpellsStep, grantedSpellList, spellListFor } from "../spells/plan.mjs";
 import { describedFeatName, featUuidNamed } from "../content/background-feat.mjs";
 import { mergePrerequisites, textPrerequisites } from "../content/feat-prerequisites.mjs";
 
@@ -194,7 +194,10 @@ export async function runPicks({ actor, picks, selections, catalog, blocked = ne
             || ((item.system.type?.value === "class") && !item.system.type?.subtype));
           // At level-up the spells step covers cantrips and ordinary new spells. A pick of one particular spell level
           // (Mystic Arcanum) is a choice of its own.
-          const covered = !levelUp || !(Number(config.restriction?.level) >= 1);
+          const klassNow = engine.clone.items.find(i => i.type === "class");
+          const ownList = spellListFor(klassNow?.system.identifier, klassNow?.subclass?.system.identifier);
+          const covered = (!levelUp || !(Number(config.restriction?.level) >= 1))
+            && coveredBySpellsStep(config.restriction?.list, ownList);
           if ( ((owner === "class") || fromClass) && covered ) {
             // The advancement can sit on a feature the class grants (the Bard's Spellcasting), so ask about the class itself.
             const klass = engine.clone.items.find(i => i.type === "class");

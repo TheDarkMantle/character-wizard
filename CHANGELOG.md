@@ -1,9 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.10.3
 
 - **Fixed: the Drakkenheim Apothecary was never asked for spells.** Its slots are its own kind, which the spells step didn't read, and its data has no cantrip count, so the count in the feature's text is used (three; the import has no figure for higher levels). Its spells are added with the Apothecary casting method.
-- **Fixed: a class feature's spell pick from another class's list was dropped** (the Chemist's Wizard cantrip, the Nature Domain's Druid cantrip). It is now asked with the other choices. Not yet tried in Foundry.
+- **Fixed: a class feature's spell pick from another class's list was dropped** (the Chemist's Wizard cantrip, the Nature Domain's Druid cantrip). It is now asked with the other choices.
 
 ## 0.10.2
 

@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.10.4
 
-- **Changed: a class with no cantrip figure in its data now takes it from its level table**, read from your installed content (the Apothecary's page in the Drakkenheim book), so it grows at higher levels. The feature text's count is the fallback. Players need permission to see that compendium. Nothing from the book is included in the module. Not yet tried in Foundry.
+- **Changed: a class with no cantrip figure in its data now takes it from its level table**, read from your installed content (the Apothecary's page in the Drakkenheim book), so it grows at higher levels. The feature text's count is the fallback. Players need permission to see that compendium. Nothing from the book is included in the module.
 
 ## 0.10.3
 

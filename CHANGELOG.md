@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.6
+- The names under "You get", at creation and level-up, open the item's sheet.
+- Rules links inside an imported stat block (the Steel Defender) are readable.
+- More space between the sections of the level-up window.
+
 ## 0.10.5
 - A class with no starting equipment data (an imported Artificer) now gets its choices from the list in its description.
   Lines that can't be matched to items stay a reminder.

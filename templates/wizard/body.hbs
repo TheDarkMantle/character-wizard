@@ -68,7 +68,7 @@
           <h4><i class="fa-solid fa-lock" inert></i> {{localize "CHARWIZ.Board.Granted"}}</h4>
           <ul>
             {{#each preview.granted}}
-            <li><strong>{{title}}</strong>{{#if detail}} — {{detail}}{{/if}}</li>
+            <li><strong>{{title}}</strong>{{#if links}} — {{#each links}}<button type="button" class="charwiz-link" data-action="openItem" data-uuid="{{uuid}}">{{name}}</button>{{#unless @last}}, {{/unless}}{{/each}}{{else if detail}} — {{detail}}{{/if}}</li>
             {{else}}<li class="charwiz-empty">{{localize "CHARWIZ.Board.None"}}</li>{{/each}}
           </ul>
         </section>

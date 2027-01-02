@@ -215,6 +215,12 @@
   .charwiz .hide-in-embed { display: none !important; }
   /* Anything like an icon that slips through stays icon-sized. */
   .charwiz .charwiz-description svg, .charwiz .charwiz-description .fa-lock { max-width: 2rem; max-height: 2rem; font-size: 1.25rem; }
+  /* A name that opens the item's sheet reads as a link in running text. */
+  .charwiz button.charwiz-link {
+    display: inline; width: auto; height: auto; min-height: 0; margin: 0; padding: 0; border: none; background: none;
+    box-shadow: none; color: inherit; font: inherit; line-height: inherit; text-align: left; text-decoration: underline; cursor: pointer;
+  }
+
   /* Rules links inside an imported stat block have dark text on a dark background. */
   .charwiz-description .ddb .stat-block-background .reference-link a.content-link { background-color: white; }
 

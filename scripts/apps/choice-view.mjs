@@ -208,3 +208,13 @@ async function withoutHiddenEmbeds(html) {
   }
   return result;
 }
+
+/**
+ * Open an item's own sheet, from a "You get" name.
+ * @param {string} uuid      The item's compendium or world UUID.
+ * @param {Item} [fallback]  Shown when there is no UUID: the character's working copy.
+ */
+export async function openItemSheet(uuid, fallback) {
+  const item = (uuid ? await fromUuid(uuid) : null) ?? fallback;
+  item?.sheet.render({ force: true });
+}

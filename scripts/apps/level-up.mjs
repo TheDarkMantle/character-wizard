@@ -7,7 +7,7 @@ import { isCaster, spellItems } from "../spells/builder.mjs";
 import { SUBCLASS_SPELL_LISTS } from "../spells/plan.mjs";
 import { slotValues } from "../spells/refill.mjs";
 import { getSetting } from "../settings.mjs";
-import { describeOption, prepareSlot } from "./choice-view.mjs";
+import { describeOption, openItemSheet, prepareSlot } from "./choice-view.mjs";
 import SpellManager from "./spell-manager.mjs";
 import { spellProgress, toggleSpell } from "../spells/manage.mjs";
 
@@ -30,6 +30,7 @@ export default class LevelUp extends HandlebarsApplicationMixin(ApplicationV2) {
       adjust: LevelUp.#onAdjust,
       roll: LevelUp.#onRoll,
       manageSpells: LevelUp.#onManageSpells,
+      openItem: LevelUp.#onOpenItem,
       confirm: LevelUp.#onConfirm
     }
   };
@@ -138,7 +139,7 @@ export default class LevelUp extends HandlebarsApplicationMixin(ApplicationV2) {
     const die = this.#die;
     const rolled = this.#rolled;
     const gained = engine.clone.items.filter(i => !this.actor.items.has(i.id))
-      .map(i => ({ name: i.name, img: i.img }));
+      .map(i => ({ id: i.id, uuid: i._stats?.compendiumSource ?? i.flags.dnd5e?.sourceId ?? "", name: i.name, img: i.img }));
     const unhandled = [...engine.unresolved.map(u => `${u.item}: ${u.title}`), ...deferred];
 
     let info = null;
@@ -210,6 +211,11 @@ export default class LevelUp extends HandlebarsApplicationMixin(ApplicationV2) {
   async close(options) {
     await this.spellManager?.close();
     return super.close(options);
+  }
+
+  static async #onOpenItem(event, target) {
+    const { uuid, id } = target.dataset;
+    await openItemSheet(uuid, this.result?.engine.clone.items.get(id));
   }
 
   static async #onToggle(event, target) {

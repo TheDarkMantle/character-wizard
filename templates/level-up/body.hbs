@@ -21,7 +21,7 @@
         <h3>{{localize "CHARWIZ.LevelUp.Gained"}}</h3>
         <ul class="charwiz-levelup-gained">
           {{#each gained}}
-          <li><img src="{{img}}" alt="">{{name}}</li>
+          <li><img src="{{img}}" alt=""><button type="button" class="charwiz-link" data-action="openItem" data-uuid="{{uuid}}" data-id="{{id}}">{{name}}</button></li>
           {{else}}
           <li>{{localize "CHARWIZ.LevelUp.NoFeatures"}}</li>
           {{/each}}

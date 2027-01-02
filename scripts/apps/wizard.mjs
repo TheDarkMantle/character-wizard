@@ -4,7 +4,7 @@ import { senseVision } from "../token/vision.mjs";
 import SpellManager from "./spell-manager.mjs";
 import { spellProgress } from "../spells/manage.mjs";
 import { slotValues } from "../spells/refill.mjs";
-import { describeOption, prepareSlot } from "./choice-view.mjs";
+import { describeOption, openItemSheet, prepareSlot } from "./choice-view.mjs";
 import { classDisplayNames, groupSpecies, searchEntries } from "../content/catalog-logic.mjs";
 import { buildBoard } from "../advancement/read.mjs";
 import { isLongList, traitOptionLabel } from "../advancement/naming.mjs";
@@ -123,6 +123,7 @@ export default class CharacterWizard extends HandlebarsApplicationMixin(Applicat
       choose: CharacterWizard.#onChoose,
       toggle: CharacterWizard.#onToggle,
       inspect: CharacterWizard.#onInspect,
+      openItem: CharacterWizard.#onOpenItem,
       manageSpells: CharacterWizard.#onManageSpells,
       adjust: CharacterWizard.#onAdjust,
       resetPoints: CharacterWizard.#onResetPoints,
@@ -1135,6 +1136,9 @@ export default class CharacterWizard extends HandlebarsApplicationMixin(Applicat
       ...entry,
       title: entry.title || game.i18n.localize(entry.titleKey ?? "CHARWIZ.Naming.Other"),
       detail,
+      // Granted items are shown by name, each opening its own sheet.
+      links: (entry.kind === "granted") && entry.items?.length
+        ? entry.items.map(uuid => ({ uuid, name: itemName(uuid) })) : null,
       countLabel
     };
   }
@@ -1350,6 +1354,10 @@ export default class CharacterWizard extends HandlebarsApplicationMixin(Applicat
   }
 
   /** Show an option's description without choosing it. */
+  static async #onOpenItem(event, target) {
+    await openItemSheet(target.dataset.uuid);
+  }
+
   static #onInspect(event, target) {
     const slot = this.slots.find(s => s.key === target.dataset.slot);
     if ( !slot ) return;

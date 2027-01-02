@@ -12,7 +12,8 @@ import { blockedLanguageKeys } from "../content/languages.mjs";
 import { bodyLines } from "../content/species-info.mjs";
 import { customArray, getSetting } from "../settings.mjs";
 import { describeNode, fixedGold, GOLD, isModernStyle, planEquipment } from "../equipment/starting.mjs";
-import { pickCandidates } from "../equipment/gear.mjs";
+import { pickCandidates, rankedGear } from "../equipment/gear.mjs";
+import { describedEquipment } from "../equipment/described-equipment.mjs";
 import { backgroundFeature } from "../content/background-feature.mjs";
 import { describedFeatName, featUuidNamed, fillEmptyFeatGrants } from "../content/background-feat.mjs";
 import { classEquipmentLines, describedGold, describedItems, missingItems } from "../equipment/described.mjs";
@@ -202,9 +203,20 @@ export default class CharacterWizard extends HandlebarsApplicationMixin(Applicat
       if ( source && !source.wealth && isModernStyle({ rules: source.rules, worldRules: this.rules }) ) {
         source = { ...source, wealth: describedGold(source.description) };
       }
+      // A class whose data has no equipment list (some imports): read the choices from the list in its description.
+      if ( source && (step === "class") && !source.entries.length ) source = await this.#fromDescribedList(source);
       this.equipmentSources.set(pick.uuid, source);
     }
     return this.equipmentSources.get(pick.uuid);
+  }
+
+  /** Equipment entries built from a class' described list; lines that can't be matched stay in `unread`. */
+  async #fromDescribedList(source) {
+    const lines = classEquipmentLines(source.description);
+    if ( !lines.length ) return source;
+    const { packOrder } = this.#sourceOrder();
+    const gear = rankedGear(await this.#gearList(), { rules: this.rules, packOrder });
+    return { ...source, ...describedEquipment(lines, gear) };
   }
 
   /**
@@ -345,11 +357,11 @@ export default class CharacterWizard extends HandlebarsApplicationMixin(Applicat
     return { lines, currency };
   }
 
-  /** What a class' description lists as starting equipment when its data has no list, unless the player takes gold. */
+  /** What a class' description lists that the wizard couldn't turn into equipment, unless the player takes gold. */
   #classGear(eq) {
     const plan = eq.plans.class;
-    if ( !plan || plan.source.entries.length || plan.plan.gold ) return [];
-    return classEquipmentLines(plan.source.description);
+    if ( !plan || plan.plan.gold ) return [];
+    return plan.source.unread ?? [];
   }
 
   /**
@@ -437,8 +449,8 @@ export default class CharacterWizard extends HandlebarsApplicationMixin(Applicat
       const goldToggle = (!modern && plan.goldFormula)
         ? { checked: !!state.gold, label: game.i18n.format("CHARWIZ.Equipment.GoldInstead", { formula: source.wealth }) } : null;
       const empty = !source.entries.length && !source.wealth;
-      // A class whose data has no equipment list (some imports): show what its description says, as a reminder only.
-      const noList = (!source.entries.length && (step === "class")) ? classEquipmentLines(source.description) : [];
+      // Described lines that couldn't be matched to items are shown as a reminder.
+      const noList = source.unread ?? [];
       sections.push({
         step,
         // Nothing to decide: the equipment is simply given, and the list below shows it.

@@ -295,7 +295,7 @@
       "From": "From your {source}: {name}",
       "None": "This gives no starting equipment.",
       "NoChoices": "No choices from this {kind}. The equipment it provides is in the list below.",
-      "NoList": "This class has no equipment list in its data, so the wizard can't offer choices or add items. Its description gives the starting equipment below. Add it on the sheet after creation, or take the starting gold instead.",
+      "NoList": "This class has no equipment list in its data, and the wizard couldn't match these lines of its description to items. Add them on the sheet after creation.",
       "ChooseOne": "Choose one",
       "Choose": "Choose {kind}:",
       "AnyOf": "any {kind}",

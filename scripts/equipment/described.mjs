@@ -3,9 +3,9 @@
  *
  * Imported 2014 backgrounds list some of their gear as linked items and leave the rest as prose: "a letter from a dead
  * colleague posing a question you have not yet been able to answer", "a scroll of pedigree". This reads the
- * "Equipment:" line of the description and returns what no linked item already covers, so those things still end up on
- * the sheet, as plain loot. It is deliberately cautious: when in doubt (a word in common with an item the character
- * already has) it adds nothing rather than a duplicate.
+ * "Equipment:" line of the description and returns what no linked item already covers, so the player can be reminded to
+ * add those things. It is deliberately cautious: when in doubt (a word in common with an item the character already
+ * has) it names nothing rather than a duplicate.
  */
 
 const STOPWORDS = new Set(["a", "an", "the", "of", "and", "or", "set", "with", "from", "your", "some", "one", "two",

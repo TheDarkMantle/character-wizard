@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- A feat whose text raises an ability but whose data doesn't (the imported 2014 Slasher, Crusher and Piercer) now
+  asks for it.
 - An imported Artificer is asked for infusions at level-up: as many as the class table says, less those already known.
 
 ## 0.10.6

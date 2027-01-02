@@ -1,6 +1,8 @@
 import { languageShortfall } from "../content/language-count.mjs";
 import { HeadlessAdvancer } from "./apply.mjs";
 import { isStrayStyleCantrips } from "../content/style-cantrips.mjs";
+import { describedInfusions, INFUSION_SUBTYPE, INFUSIONS_COLUMN, infusionOptions } from "../content/infusions.mjs";
+import { tableColumn } from "../spells/table-source.mjs";
 import { describedPick, FEAT_PICK_ADVANCEMENT_ID, optionName, pickOptions } from "../content/described-picks.mjs";
 import {
   featsMatching, fightingStyleRestriction, groupTraitSlots, heldIdentifiers, meetsPrerequisites, spellsMatching, standardPoints, tally, traitGroups, uniqueByName,
@@ -460,6 +462,37 @@ export async function runPicks({ actor, picks, selections, catalog, blocked = ne
     }
   };
 
+  /** Artificer infusions the character should know by now and doesn't: nothing on the imported class asks for them. */
+  const addInfusions = async () => {
+    const clone = engine.clone;
+    const cls = clone.items.get(levelUp.classId);
+    const feature = clone.items.find(i => (i.type === "feat") && describedInfusions(i.system.description?.value));
+    if ( !cls || !feature ) return;
+    const known = await tableColumn(cls, INFUSIONS_COLUMN) || describedInfusions(feature.system.description.value);
+    const owned = clone.items.filter(i => (i.type === "feat") && (i.system.type?.subtype === INFUSION_SUBTYPE));
+    const need = known - owned.length;
+    if ( need <= 0 ) return;
+    const options = infusionOptions(catalog.byType.feat, {
+      level: cls.system.levels, owned: new Set(owned.map(i => optionName(i.name).toLowerCase()))
+    }).map(f => ({ ...optionFor(f.uuid), label: optionName(f.name) }));
+    const key = "level:infusions";
+    const title = game.i18n.localize("CHARWIZ.Naming.Infusions");
+    addSlot({ source: "level", itemName: feature.name, hostId: cls.system.identifier, title, key, kind: "item",
+      count: need, options });
+    const chosen = (selections[key] ?? []).filter(v => options.some(o => o.value === v)).slice(0, need);
+    const items = [];
+    for ( const uuid of chosen ) {
+      const document = await fromUuid(uuid);
+      if ( !document ) continue;
+      const data = document.toObject();
+      data._id = foundry.utils.randomID();
+      foundry.utils.setProperty(data, "flags.dnd5e.sourceId", uuid);
+      foundry.utils.setProperty(data, "_stats.compendiumSource", uuid);
+      items.push(data);
+    }
+    if ( items.length ) clone.updateSource({ items });
+  };
+
   const target = actor ?? new Actor.implementation({ name: "Character Wizard", type: "character" });
   const engine = new HeadlessAdvancer(target, { resolve });
   // Base scores go in before any advancement, so the increases they add (and the cap of 20) work on them.
@@ -480,6 +513,7 @@ export async function runPicks({ actor, picks, selections, catalog, blocked = ne
       ? featUuidNamed(catalog.byType.feat ?? [], describedFeatName(document.system.description?.value)) : null;
     await engine.addItem(document, { levels: 1, featUuid });
   }
+  if ( levelUp ) await addInfusions();
   // The spells step: what the class picks, worked out from the finished clone (slots, ability scores, what's held).
   const spellChoices = await (levelUp ? levelSpellSlots({ clone: engine.clone, classId: levelUp.classId, selections, ruleset })
     : spellSlots({ clone: engine.clone, selections, ruleset }));

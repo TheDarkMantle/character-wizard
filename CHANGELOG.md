@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- An imported Artificer is asked for infusions at level-up: as many as the class table says, less those already known.
+
 ## 0.10.6
 - The names under "You get", at creation and level-up, open the item's sheet.
 - Rules links inside an imported stat block (the Steel Defender) are readable.

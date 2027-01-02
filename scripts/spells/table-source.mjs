@@ -27,26 +27,32 @@ async function classPages(name, packageName) {
     }
     const wanted = name.toLowerCase();
     pageCache.set(key, journals.flatMap(j => Array.from(j.pages))
-      .filter(page => page.name.toLowerCase() === wanted && page.testUserPermission(game.user, "OBSERVER"))
+      // A page named after the class, or any page of a journal named after it (an imported "Artificer" journal).
+      .filter(page => [page.name, page.parent?.name].some(n => n?.toLowerCase() === wanted)
+        && page.testUserPermission(game.user, "OBSERVER"))
       .map(page => page.text?.content ?? ""));
   }
   return pageCache.get(key);
 }
 
 /**
- * Cantrips a class knows at its level, read from its table: in the class item's own description, or on the class's journal
+ * A figure for a class at its level, read from its table: in the class item's own description, or on the class's journal
  * page in the content it came from.
  * @param {Item5e} cls
+ * @param {RegExp} [heading]  The column wanted; cantrips by default.
  * @returns {Promise<number>}  0 when there is no such table.
  */
-export async function tableCantrips(cls) {
+export async function tableColumn(cls, heading) {
   const level = cls.system.levels || 1;
-  const own = tableFigure(cls.system.description?.value, level);
+  const own = tableFigure(cls.system.description?.value, level, heading);
   if ( own ) return own;
   const packageName = packageOf(cls);
   for ( const html of await classPages(cls.name, packageName) ) {
-    const figure = tableFigure(html, level);
+    const figure = tableFigure(html, level, heading);
     if ( figure ) return figure;
   }
   return 0;
 }
+
+/** Cantrips a class knows at its level, from its table. */
+export const tableCantrips = cls => tableColumn(cls);
